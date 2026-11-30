@@ -1,10 +1,11 @@
 # salva-legal: el sitio de Oportia
 
 Oportia se llamaba Salvá hasta el 30/11/2026, antes de salir al público, así
-que el sitio no menciona el nombre viejo. El dominio, los mails y los
-esquemas `salva://` no cambiaron (eso queda para una segunda etapa).
+que el sitio no menciona el nombre viejo. En una segunda etapa el sitio pasó
+de `salvaapp.com.ar` a `oportia.com.ar` (ver "El cambio de dominio", abajo);
+los esquemas `salva://` no cambiaron.
 
-Todo lo que se ve en **https://salvaapp.com.ar**: la portada, las páginas
+Todo lo que se ve en **https://oportia.com.ar**: la portada, las páginas
 legales y las páginas a las que llevan los links que manda la app. Es HTML,
 CSS y un poco de JavaScript, sin build: lo que está en `main` es lo que se
 publica.
@@ -18,12 +19,12 @@ editar creyendo que era la web.
 
 - **Push a `main` → GitHub Pages lo publica.** No hay otro paso. Para
   trabajar, una rama y un merge a `main` cuando esté lista.
-- `CNAME` tiene el dominio (`salvaapp.com.ar`). Si se borra, GitHub Pages
+- `CNAME` tiene el dominio (`oportia.com.ar`). Si se borra, GitHub Pages
   deja de servir el dominio propio.
 - `.nojekyll` hace que GitHub Pages publique `.well-known/` (sin él, Jekyll
   ignora las carpetas que empiezan con punto). No borrarlo.
 - **Cloudflare** está delante: tiene el DNS del dominio y el reenvío de
-  `soporte@salvaapp.com.ar`. Para las rutas `/oferta*`, `/comercio*`, `/hoy*` y `/sitemap.xml` hay
+  `soporte@oportia.com.ar` y `hola@oportia.com.ar`. Para las rutas `/oferta*`, `/comercio*`, `/hoy*` y `/sitemap.xml` hay
   además un Worker (código en el repo de la app, `cloudflare/compartir/`)
   que le pone a la página la vista previa de esa oferta o ese local para
   WhatsApp. Si el Worker y el proxy de Cloudflare ya están prendidos es un
@@ -86,12 +87,14 @@ acá la `service_role`.
   una, la vista previa del link (Edge Function `compartir`) la baja de acá
   por su nombre. Si la app suma o renombra una, se copia también acá; sin
   ella, la tarjeta sale con el arte del rubro.
-- `.well-known/assetlinks.json`: la huella de la firma de Play para que
+- `.well-known/assetlinks.json` y `.well-known/apple-app-site-association`:
+  los archivos de App Links (Android) y Universal Links (iOS). assetlinks tiene la huella de la firma de Play para que
   Android abra los links en la app (App Links) y recupere la sesión en un
   teléfono nuevo. Un error acá y los links abren el navegador.
 - `img/logo-mail.png`: el logo de los mails de cuenta. Las plantillas de
   Supabase (`supabase/templates/` en la app) lo cargan de
-  `https://salvaapp.com.ar/img/logo-mail.png`; moverlo o renombrarlo rompe el
+  `https://oportia.com.ar/img/logo-mail.png` (los mails viejos, de
+  `salvaapp.com.ar`, llegan por la redirección); moverlo o renombrarlo rompe el
   logo de todos los mails, también de los que ya están en las bandejas.
 - `compartir.jpg`: la vista previa genérica de los links; la Edge Function
   `compartir` de la app la nombra por su dirección.
@@ -121,9 +124,115 @@ leen de la base de producción.
   página se sirve como `/hoy/tandil`.
 - **`sitemap.xml`** tiene las páginas fijas; el Worker le suma al servirlo
   cada ciudad (`/hoy/<slug>`) y cada local, desde la base.
-- El archivo de Universal Links de iOS (`apple-app-site-association`) está
-  preparado en la app, en `docs/ios/`, esperando el Team ID. Cuando se
-  publique va en `.well-known/`, sin extensión.
+- `.well-known/assetlinks.json` y `.well-known/apple-app-site-association`
+  (sin extensión) tienen que coincidir con la app: el paquete
+  `com.oportia.salva`, la huella de la firma de Play y el appID
+  `TY62F6BVKD.com.oportia.salva`. Los dominios que la app declara
+  (`AndroidManifest.xml`, los entitlements de iOS) tienen que servir estos
+  archivos, cada uno en su propio dominio.
+
+## El cambio de dominio (`salvaapp.com.ar` → `oportia.com.ar`)
+
+El sitio pasa a `oportia.com.ar`; `oportia.ar` redirige ahí y el panel de
+comercios es `comercios.oportia.com.ar`. Las rutas y los parámetros de las
+páginas no cambian, sólo el dominio, así que un link viejo con la ruta
+cambiada de dominio es el link nuevo.
+
+Tres cosas mandan el orden del corte:
+
+- **GitHub Pages sirve un solo dominio propio: el de `CNAME`.** En cuanto
+  llega a `main` el `CNAME` nuevo, GitHub deja de contestar por
+  `salvaapp.com.ar` (le da 404). Desde ahí el dominio viejo vive sólo de lo
+  que haga Cloudflare.
+- **Android no sigue redirecciones al leer `/.well-known/assetlinks.json`**,
+  y el CDN de Apple tampoco con `apple-app-site-association`: los quieren con
+  200 en el mismo dominio. Si en `salvaapp.com.ar` esa ruta redirige o da
+  404, los teléfonos con versiones de la app que declaran ese dominio dejan
+  de abrir sus links en la app (y en Android 11 o anterior, si falla uno de
+  los dominios de la app, fallan todos). Por eso `/.well-known/*` del
+  dominio viejo **no se redirige: se sirve**.
+- Las Redirect Rules de Cloudflare corren **antes** que los Workers: una
+  regla que no exceptúe `/.well-known/` le gana a cualquier Worker.
+
+### Qué tiene que estar antes de mergear
+
+1. **DNS de `oportia.com.ar` en Cloudflare**, como hoy `salvaapp.com.ar`:
+   `A` a `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y
+   `185.199.111.153`; `AAAA` a `2606:50c0:8000::153`, `2606:50c0:8001::153`,
+   `2606:50c0:8002::153` y `2606:50c0:8003::153`; `www` `CNAME` a
+   `aletandil.github.io`. Con la nube naranja (hace falta para el Worker de
+   la vista previa) y SSL en **Full**: así hay https desde el primer minuto,
+   sin esperar el certificado de GitHub.
+2. **Verificar `oportia.com.ar` en GitHub** (Settings de la cuenta → Pages →
+   Verified domains, un registro `TXT`), para que nadie más pueda apuntar un
+   repo a ese dominio.
+3. **Mails**: Email Routing de Cloudflare en `oportia.com.ar` para
+   `soporte@` y `hola@`. El reenvío de `soporte@salvaapp.com.ar` se deja
+   como está (las redirecciones son sólo HTTP, no tocan el MX).
+4. **El Worker de la vista previa** (`cloudflare/compartir/` en la app) con
+   las rutas de `oportia.com.ar` (`/oferta*`, `/comercio*`, `/hoy*`,
+   `/sitemap.xml`), desplegado. Las de `salvaapp.com.ar` pueden quedar: la
+   redirección les gana.
+5. **El Worker de `/.well-known/` del dominio viejo**, en la ruta
+   `salvaapp.com.ar/.well-known/*`. Pide el archivo al dominio nuevo y, si
+   todavía no contesta (antes de mergear), al de siempre; así se puede
+   prender antes del corte y no hay un minuto sin los archivos:
+
+   ```js
+   // Sirve /.well-known/* en salvaapp.com.ar sin redirigir: Android y Apple
+   // no siguen redirecciones para estos archivos.
+   export default {
+     async fetch(pedido) {
+       const { pathname } = new URL(pedido.url);
+       let r = await fetch('https://oportia.com.ar' + pathname, { redirect: 'manual' });
+       if (r.status !== 200) r = await fetch(pedido); // GitHub Pages, antes del corte
+       return new Response(r.body, {
+         status: r.status,
+         headers: { 'content-type': 'application/json', 'cache-control': 'max-age=3600' },
+       });
+     },
+   };
+   ```
+
+   Comprobar: `curl -sI https://salvaapp.com.ar/.well-known/assetlinks.json`
+   da 200 y `application/json`.
+6. Afuera del sitio, con el nuevo dominio sumado (sin sacar el viejo hasta
+   que no queden versiones de la app que lo usen): las Redirect URLs de
+   Supabase Auth (`cuenta.html`), la Redirect URI de la aplicación de Mercado
+   Pago (`vinculado.html`), y la app con los dos dominios en el
+   `AndroidManifest.xml` y en los entitlements de iOS.
+
+### El corte
+
+7. Mergear `oportia-dominio` a `main`. GitHub Pages toma el `CNAME` nuevo
+   (un par de minutos) y `salvaapp.com.ar` deja de contestar por GitHub.
+8. Apenas `curl -sI https://oportia.com.ar/` da 200, prender en
+   `salvaapp.com.ar` la **Redirect Rule** (tenerla armada y apagada de
+   antes; el hueco es el de la publicación de GitHub, conviene hacerlo a una
+   hora sin movimiento):
+   - Cuándo: `http.host in {"salvaapp.com.ar" "www.salvaapp.com.ar"} and not starts_with(http.request.uri.path, "/.well-known/")`
+   - A dónde: dinámica, `concat("https://oportia.com.ar", http.request.uri.path)`,
+     **301**, **conservando la query**. El `#…` de `retiro.html` y
+     `equipo.html` lo conserva el navegador solo.
+   - `comercios.salvaapp.com.ar` → `https://comercios.oportia.com.ar`, igual.
+9. En `oportia.ar` (y `www.oportia.ar`): un registro proxied cualquiera
+   (`A` a `192.0.2.1`, nube naranja) y una Redirect Rule 301 a
+   `concat("https://oportia.com.ar", http.request.uri.path)` con la query.
+10. Comprobar: `curl -sI https://salvaapp.com.ar/oferta.html?id=x` da 301 a
+    `https://oportia.com.ar/oferta.html?id=x`; los dos `.well-known` dan 200
+    en los dos dominios; una oferta compartida se ve con su vista previa en
+    WhatsApp desde `oportia.com.ar`.
+11. Después: en Search Console, la propiedad `oportia.com.ar` y "Cambio de
+    dirección" desde la de `salvaapp.com.ar`; en Play Console y App Store
+    Connect, las URLs de privacidad, de borrar la cuenta y de soporte.
+
+### Qué queda en `salvaapp.com.ar`
+
+La zona en Cloudflare (registros con nube naranja), la Redirect Rule, el
+Worker de `/.well-known/*` y el reenvío de `soporte@`. El dominio se sigue
+renovando (vence el 2027-10-03) mientras circulen links viejos, mails de
+cuenta con el logo de `salvaapp.com.ar/img/logo-mail.png` (llega por la
+redirección) y teléfonos con versiones de la app que lo declaran.
 
 ## Pendiente de decisión
 

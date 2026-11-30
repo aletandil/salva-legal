@@ -5,10 +5,10 @@
      (`comercio.html?id=…`), que salen de la base. Tandil queda escrita acá
      para que esté aunque la base no conteste. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://salvaapp.com.ar/</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://salvaapp.com.ar/para-comercios.html</loc><lastmod>2026-11-12</lastmod></url>
-  <url><loc>https://salvaapp.com.ar/hoy/tandil</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://salvaapp.com.ar/terminos.html</loc><lastmod>2026-10-04</lastmod></url>
-  <url><loc>https://salvaapp.com.ar/privacidad.html</loc></url>
-  <url><loc>https://salvaapp.com.ar/eliminar-cuenta.html</loc></url>
+  <url><loc>https://oportia.com.ar/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://oportia.com.ar/para-comercios.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://oportia.com.ar/hoy/tandil</loc><changefreq>hourly</changefreq></url>
+  <url><loc>https://oportia.com.ar/terminos.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://oportia.com.ar/privacidad.html</loc></url>
+  <url><loc>https://oportia.com.ar/eliminar-cuenta.html</loc></url>
 </urlset>

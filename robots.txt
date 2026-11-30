@@ -10,4 +10,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://salvaapp.com.ar/sitemap.xml
+Sitemap: https://oportia.com.ar/sitemap.xml
