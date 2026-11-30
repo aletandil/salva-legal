@@ -111,7 +111,7 @@
     p.push('<div class="foto">');
     p.push(foto
       ? '<img src="' + escapar(foto) + '" alt="" loading="lazy">'
-      : '<div class="rubro">' + escapar(o.rubro || 'Salvá') + '</div>');
+      : '<div class="rubro">' + escapar(o.rubro || 'Oportia') + '</div>');
     if (foto && foto === ejemplo) p.push('<span class="ilustrativa">Foto ilustrativa</span>');
     if ((o.descuento || 0) > 0 && !agotada) p.push('<span class="descuento">&minus;' + o.descuento + '%</span>');
     p.push('</div>');
@@ -152,7 +152,7 @@
     if (!c.disponible) {
       html.push(
         '<header class="portada"><p class="antetitulo">Próximamente</p>' +
-        '<h1>Salvá está por llegar a ' + escapar(c.nombre) + '</h1>' +
+        '<h1>Oportia está por llegar a ' + escapar(c.nombre) + '</h1>' +
         '<p class="resumen">Anotate en la app y te avisamos el día que abre. Cuantos más se ' +
         'anoten, antes llegamos.</p></header>',
         '</div>');
@@ -190,7 +190,7 @@
     if (locales.length) {
       html.push(
         '<section class="seccion" aria-labelledby="t-locales">' +
-        '<h2 id="t-locales">Los locales de ' + escapar(c.nombre) + ' en Salvá</h2>' +
+        '<h2 id="t-locales">Los locales de ' + escapar(c.nombre) + ' en Oportia</h2>' +
         '<ul class="locales">' + locales.map(function (l) { return filaDeLocal(l, fotoPublica); }).join('\n') + '</ul>' +
         '</section>');
     }
@@ -210,7 +210,7 @@
       (l.rubro ? '<p class="antetitulo">' + escapar(l.rubro) + '</p>' : '') +
       '<h1>' + escapar(l.nombre) + '</h1>' +
       '<p class="resumen">' + (l.direccion ? escapar(l.direccion) + ' · ' : '') +
-      escapar(disponibles > 0 ? capital(cuantas(disponibles)) + ' para reservar ahora' : 'Está en Salvá') + '</p>' +
+      escapar(disponibles > 0 ? capital(cuantas(disponibles)) + ' para reservar ahora' : 'Está en Oportia') + '</p>' +
       '</div></header>');
     html.push('<section class="seccion" aria-labelledby="t-ofertas">');
     html.push('<h2 id="t-ofertas">Sus ofertas</h2>');
@@ -221,7 +221,7 @@
     } else {
       html.push(
         '<div class="tarjeta vacia"><p><strong>Ahora no tiene ofertas abiertas.</strong></p>' +
-        '<p>Publica en Salvá lo que tiene vencimiento, a precio rebajado. Seguilo en la app y ' +
+        '<p>Publica en Oportia lo que tiene vencimiento, a precio rebajado. Seguilo en la app y ' +
         'te avisamos apenas publica: lo reservás, lo pagás y lo retirás en el local.</p></div>');
     }
     html.push('</section>');

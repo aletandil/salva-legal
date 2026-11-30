@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Una oferta en Salvá</title>
+<title>Una oferta en Oportia</title>
 <meta name="description" content="Lo que iba a tirarse, a precio rebajado, en comercios cerca tuyo. Reservala en la app y retirala en el local.">
 <!-- Open Graph: lo que muestra WhatsApp al pegar el link.
      Éstas son las genéricas. Con el Worker de Cloudflare delante
      (cloudflare/compartir en el repo de la app, 1020), se reemplazan por las
      de cada oferta —foto, precio, horario— antes de que lleguen al robot de
      WhatsApp, que no corre JavaScript. Sin el Worker, quedan éstas. -->
-<meta property="og:site_name" content="Salvá">
+<meta property="og:site_name" content="Oportia">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Te comparten una oferta en Salvá">
+<meta property="og:title" content="Te comparten una oferta en Oportia">
 <meta property="og:description" content="Lo que iba a tirarse, a precio rebajado, en comercios cerca tuyo. Tocá para ver qué es, cuánto sale y hasta qué hora se retira.">
 <meta property="og:image" content="https://salvaapp.com.ar/compartir.jpg">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
-<meta property="og:image:alt" content="Salvá. Dale otra oportunidad.">
+<meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06245E">
 <link rel="icon" href="icono.png">
@@ -31,7 +31,7 @@
 <script src="ofertas.js" defer></script>
 <style>
   /* Los colores de la app (Azul Salvá, 2026-10-28) para esta página, que es
-     la primera vez que alguien ve Salvá. El resto del sitio sigue con la
+     la primera vez que alguien ve Oportia. El resto del sitio sigue con la
      hoja común. */
   :root {
     --primario: #0868DB; --marino: #06245E; --ambar: #E08A16;
@@ -242,7 +242,7 @@
         var o = filas && filas[0];
         if (!o) { mostrar('nosirve'); return; }
 
-        document.title = o.titulo + ' · ' + o.comercio + ' · Salvá';
+        document.title = o.titulo + ' · ' + o.comercio + ' · Oportia';
         texto('titulo', o.titulo);
         texto('local', o.comercio + (o.direccion ? ' · ' + o.direccion : ''));
         // Por kilo, el precio del kilo con "/kg", y con variantes, "desde":
@@ -279,13 +279,13 @@
           img.onerror = function () {
             img.hidden = true;
             document.getElementById('ilustrativa').hidden = true;
-            texto('rubro', o.rubro || 'Salvá');
+            texto('rubro', o.rubro || 'Oportia');
             mostrar('rubro');
           };
           img.src = foto;
           img.hidden = false;
         } else {
-          texto('rubro', o.rubro || 'Salvá');
+          texto('rubro', o.rubro || 'Oportia');
           mostrar('rubro');
         }
         mostrar('oferta');
@@ -299,7 +299,7 @@
 </head>
 <body>
 <main>
-  <a class="marca" href="index.html"><img src="icono.png" alt="">Salvá</a>
+  <a class="marca" href="index.html"><img src="icono.png" alt="">Oportia</a>
 
   <div class="oferta" id="cargando" aria-busy="true">
     <div class="foto"></div>
@@ -351,10 +351,10 @@
     <a class="boton lleno play" id="bajar" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Descargar en Google Play</a>
     <a class="boton borde" id="abrir" hidden href="#">Abrir en la app</a>
   </div>
-  <p class="nota"><strong>Salvá</strong> es lo que iba a tirarse, a precio
+  <p class="nota"><strong>Oportia</strong> es lo que iba a tirarse, a precio
   rebajado. Comercios de tu ciudad publican ofertas de lo que tiene
   vencimiento; vos lo reservás, lo pagás y lo retirás.</p>
 </main>
-<footer>Salvá · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a></footer>
+<footer>Oportia · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a></footer>
 </body>
 </html>

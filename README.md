@@ -1,4 +1,10 @@
-# salva-legal: el sitio de Salvá
+# salva-legal: el sitio de Oportia
+
+Oportia se llamaba Salvá hasta el 30/11/2026. El dominio, los mails y los
+esquemas `salva://` no cambiaron (eso queda para una segunda etapa); el pie
+de la portada, de `para-comercios.html` y de las legales dice "antes Salvá"
+para quien busque el nombre viejo, y el JSON-LD lo lleva como
+`alternateName`.
 
 Todo lo que se ve en **https://salvaapp.com.ar**: la portada, las páginas
 legales y las páginas a las que llevan los links que manda la app. Es HTML,
@@ -123,7 +129,7 @@ leen de la base de producción.
 
 ## Pendiente de decisión
 
-`terminos.html` dice que Salvá cobra una **comisión del 15 %** por venta, y
+`terminos.html` dice que Oportia cobra una **comisión del 15 %** por venta, y
 la app también habla de comisión. El dueño todavía no definió el modelo
 comercial (comisión por venta, plan mensual o los dos): la portada, a
 propósito, no promete ninguno. Si se decide otra cosa, cambian los términos
@@ -132,7 +138,7 @@ y la app juntos.
 Lo que sí está decidido es la promo de lanzamiento: los primeros 2 meses de
 cada local, desde que se aprueba, sin comisión (en la app, la migración
 1240). La portada y `para-comercios.html` la dicen, sin el porcentaje de
-después: 2 meses desde que se aprueba el local, sin comisión de Salvá también
+después: 2 meses desde que se aprueba el local, sin comisión de Oportia también
 en lo cobrado en el mostrador, y Mercado Pago cobra lo suyo aparte. El código
 no tiene fecha límite para sumarse, así que el sitio no promete ninguna.
 

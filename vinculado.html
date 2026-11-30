@@ -7,7 +7,7 @@
 <!-- Con `continuar` la URL lleva el código de Mercado Pago: que no salga
      como referer a ningún lado. -->
 <meta name="referrer" content="no-referrer">
-<title>Mercado Pago · Salvá</title>
+<title>Mercado Pago · Oportia</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -16,12 +16,12 @@
   <div class="tarjeta">
     <p id="texto" style="margin-top:0">Tu cuenta de Mercado Pago quedó
     vinculada. Desde ahora cobrás directo en ella.</p>
-    <p><a class="boton-app" id="abrir" href="salva://mercadopago">Volver a Salvá</a></p>
+    <p><a class="boton-app" id="abrir" href="salva://mercadopago">Volver a Oportia</a></p>
     <p id="ayuda" style="color:var(--tinta-suave);font-size:14px;margin-bottom:0">
       Si no se abre sola, cerrá esta pestaña y entrá a la app.</p>
   </div>
 </main>
-<footer>Salvá</footer>
+<footer>Oportia</footer>
 <script>
   // Acá vuelve la vinculación con Mercado Pago (la función `mp-oauth`
   // redirige con el resultado). La página no decide nada: con `continuar`
@@ -35,14 +35,14 @@
     pedido_vencido: 'El pedido de vinculación venció.',
     rechazada: 'Mercado Pago rechazó la vinculación.',
     incompleta: 'La respuesta de Mercado Pago vino incompleta.',
-    cuenta_de_salva: 'Esa cuenta de Mercado Pago es la de Salvá. ' +
+    cuenta_de_salva: 'Esa cuenta de Mercado Pago es la de Oportia. ' +
       'Vinculá la cuenta del local.',
     cobros_abiertos: 'Tenés ventas abiertas en tu cuenta actual: sin ' +
       'entregar, por devolver o con un pago en curso. Cuando se cierren, ' +
       'vas a poder cambiar de cuenta.',
     no_se_guardo: 'No pudimos guardar la cuenta.',
     actualizar_app: 'Para vincular tu Mercado Pago necesitás la última ' +
-      'versión de Salvá. Actualizala desde la tienda.'
+      'versión de Oportia. Actualizala desde la tienda.'
   };
   var q = new URLSearchParams(location.search);
   // Sólo enlaces de la app: si no, la página serviría para mandar a la gente
@@ -56,13 +56,13 @@
     // con un secreto que sólo tiene ese teléfono. Si esta página se abrió en
     // otro (un link reenviado), la app de acá no lo tiene y no vincula nada;
     // y si no hay app, esto es lo único que se ve.
-    document.getElementById('titulo').textContent = 'Volvé a Salvá';
+    document.getElementById('titulo').textContent = 'Volvé a Oportia';
     document.getElementById('texto').textContent =
       'Falta un paso: se termina en la app, en el teléfono donde tocaste ' +
       '"Vincular mi Mercado Pago". Si alguien te mandó este link, no sigas: ' +
       'vincularía tu cuenta al local de otra persona.';
     document.getElementById('ayuda').textContent =
-      'Si la app no se abre sola, tocá "Volver a Salvá".';
+      'Si la app no se abre sola, tocá "Volver a Oportia".';
     try { window.location.replace(app); } catch (e) {}
   } else if (q.get('estado') === 'error') {
     document.getElementById('titulo').textContent =

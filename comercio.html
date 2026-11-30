@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Un comercio en Salvá</title>
-<meta name="description" content="Publica en Salvá ofertas de lo que tiene vencimiento, a precio rebajado. Seguilo en la app, reservá y retirá en el local.">
-<meta property="og:title" content="Este comercio está en Salvá">
+<title>Un comercio en Oportia</title>
+<meta name="description" content="Publica en Oportia ofertas de lo que tiene vencimiento, a precio rebajado. Seguilo en la app, reservá y retirá en el local.">
+<meta property="og:title" content="Este comercio está en Oportia">
 <meta property="og:description" content="Publica ofertas de lo que tiene vencimiento, a precio rebajado. Reservalo en la app y retiralo en el local.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Salvá">
+<meta property="og:site_name" content="Oportia">
 <meta property="og:locale" content="es_AR">
 <meta property="og:image" content="https://salvaapp.com.ar/compartir.jpg">
 <meta property="og:image:width" content="1024">
@@ -77,18 +77,18 @@
     S.rpc('comercio_en_la_web', { p_id: id })
       .then(function (r) {
         if (!r || !r.local) { aviso('nosirve'); return; }
-        document.title = r.local.nombre + ' está en Salvá';
+        document.title = r.local.nombre + ' está en Oportia';
         contenido.innerHTML = S.contenidoDelLocal(r, location.origin, new Date(), S.fotoPublica);
       })
       // La base sin la 1880, o sin conexión: lo de siempre, que el local
-      // está en Salvá y los botones.
+      // está en Oportia y los botones.
       .catch(function () { aviso('generico'); });
   });
 </script>
 </head>
 <body>
 <div class="barra">
-  <a class="marca" href="/"><img src="/icono.png" alt="">Salvá</a>
+  <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
   <div id="contenido">
@@ -105,14 +105,14 @@
   </div>
 
   <div id="generico" hidden>
-    <header class="portada"><h1>Este comercio está en Salvá</h1>
+    <header class="portada"><h1>Este comercio está en Oportia</h1>
     <p class="resumen">Publica ofertas de lo que tiene vencimiento, a precio rebajado.
     Seguilo en la app y enterate apenas publica: lo reservás, lo pagás y lo retirás en el local.</p></header>
   </div>
 
   <div class="tarjeta" id="nosirve" hidden>
     <p><strong>No encontramos este local.</strong></p>
-    <p>Puede que el link esté incompleto, o que el local ya no esté en Salvá.
+    <p>Puede que el link esté incompleto, o que el local ya no esté en Oportia.
     <a href="/hoy">Mirá las ofertas de hoy en tu ciudad</a>.</p>
   </div>
 
@@ -136,6 +136,6 @@
   <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Bajar la app</a>
   <a class="boton borde" id="abrir-fijo" hidden href="#">Abrir en la app</a>
 </div>
-<footer>Salvá · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>
+<footer>Oportia · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>
 </body>
 </html>

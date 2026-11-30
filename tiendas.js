@@ -1,4 +1,4 @@
-// La dirección de Salvá en el App Store, en un solo lugar para todo el
+// La dirección de Oportia en el App Store, en un solo lugar para todo el
 // sitio: la portada y para-comercios.html (vía portada.js convierten los
 // `[data-app-store]` en links), y oferta.html, comercio.html, hoy.html,
 // cuenta.html y 404.html, que en iPhone y iPad mandan el botón de bajar acá
