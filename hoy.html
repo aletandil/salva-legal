@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Las ofertas de hoy en Salvá</title>
+<title>Las ofertas de hoy en Oportia</title>
 <meta name="description" content="Lo que iba a tirarse, a precio rebajado, en los comercios de tu ciudad. Mirá las ofertas de hoy, reservalas en la app y retiralas en el local.">
 <!-- Open Graph: lo que muestra WhatsApp al pegar el link.
      Éstas son las genéricas. Con el Worker de Cloudflare delante
@@ -13,15 +13,15 @@
      y la lista de ofertas y locales llega ya puesta entre las marcas de
      `contenido`, para Google y para quien abre el link. Sin el Worker,
      quedan éstas y la lista la arma ofertas.js. -->
-<meta property="og:site_name" content="Salvá">
+<meta property="og:site_name" content="Oportia">
 <meta property="og:locale" content="es_AR">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Las ofertas de hoy en Salvá">
+<meta property="og:title" content="Las ofertas de hoy en Oportia">
 <meta property="og:description" content="Lo que iba a tirarse, a precio rebajado, en los comercios de tu ciudad. Tocá para ver qué hay hoy.">
 <meta property="og:image" content="https://salvaapp.com.ar/compartir.jpg">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
-<meta property="og:image:alt" content="Salvá. Dale otra oportunidad.">
+<meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06245E">
 <!-- Todo con la barra adelante: la página también se sirve como
@@ -88,7 +88,7 @@
       S.leer('cities', 'select=slug,name,disponible&is_active=eq.true&order=disponible.desc,orden,name')
         .then(function (ciudades) {
           if (!ciudades.length) { aviso('error'); return; }
-          poner('<header class="portada"><p class="antetitulo">Salvá</p>' +
+          poner('<header class="portada"><p class="antetitulo">Oportia</p>' +
             '<h1>Las ofertas de hoy en tu ciudad</h1>' +
             '<p class="resumen">Elegí tu ciudad y mirá lo que publicaron hoy los comercios.</p></header>' +
             '<ul class="ciudades">' + ciudades.map(function (c) {
@@ -105,8 +105,8 @@
       .then(function (r) {
         if (!r || !r.ciudad) { aviso('nosirve'); return; }
         document.title = r.ciudad.disponible
-          ? 'Las ofertas de hoy en ' + r.ciudad.nombre + ' · Salvá'
-          : 'Salvá en ' + r.ciudad.nombre;
+          ? 'Las ofertas de hoy en ' + r.ciudad.nombre + ' · Oportia'
+          : 'Oportia en ' + r.ciudad.nombre;
         poner(S.contenidoDeCiudad(r, location.origin, new Date(), S.fotoPublica));
       })
       .catch(function () { aviso('error'); });
@@ -115,7 +115,7 @@
 </head>
 <body>
 <div class="barra">
-  <a class="marca" href="/"><img src="/icono.png" alt="">Salvá</a>
+  <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
   <div id="contenido">
@@ -136,7 +136,7 @@
 
   <div class="tarjeta" id="nosirve" hidden>
     <p><strong>No encontramos esa ciudad.</strong></p>
-    <p>Puede que el link esté incompleto. <a href="/hoy">Mirá las ciudades donde está Salvá</a>,
+    <p>Puede que el link esté incompleto. <a href="/hoy">Mirá las ciudades donde está Oportia</a>,
     o bajá la app: si todavía no llegamos a la tuya, podés pedirla.</p>
   </div>
 
@@ -159,7 +159,7 @@
     </div>
     <a class="boton borde abrir" id="abrir" hidden href="#">Ya tengo la app: abrir</a>
   </section>
-  <p class="nota"><strong>Salvá</strong> es lo que iba a tirarse, a precio
+  <p class="nota"><strong>Oportia</strong> es lo que iba a tirarse, a precio
   rebajado. Comercios de tu ciudad publican ofertas de lo que tiene
   vencimiento; vos lo reservás, lo pagás y lo retirás.</p>
 </main>
@@ -167,6 +167,6 @@
   <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Bajar la app</a>
   <a class="boton borde" id="abrir-fijo" hidden href="#">Abrir en la app</a>
 </div>
-<footer>Salvá · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>
+<footer>Oportia · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>
 </body>
 </html>

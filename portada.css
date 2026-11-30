@@ -1,5 +1,5 @@
 /* La portada de salvaapp.com.ar.
-   Es la primera vez que alguien ve Salvá fuera de la tienda, así que usa los
+   Es la primera vez que alguien ve Oportia fuera de la tienda, así que usa los
    colores, la letra y la marca de la app (Azul Salvá, 2026-10-28), no la hoja
    común de las páginas legales. Sin frameworks: un archivo de estilos, uno de
    JS diferido y la fuente servida desde acá, para que abra rápido con mala
@@ -449,7 +449,7 @@ html:not(.js) .recorrido { display: none; }
 .boton-linea:hover { filter: none; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1.5px #fff; }
 .boton .icono { width: 20px; height: 20px; }
 
-/* Un día con Salvá: cuatro momentos, cada uno con su pantallita. */
+/* Un día con Oportia: cuatro momentos, cada uno con su pantallita. */
 .dia-titulo { color: #fff; font-size: 22px; margin: 64px 0 20px; }
 .dia {
   list-style: none; margin: 0 0 64px; padding: 0; counter-reset: dia;
