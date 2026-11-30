@@ -67,11 +67,28 @@
         texto('comercio', t.comercio);
         texto('direccion', t.direccion || '');
         texto('horario', horario(t.pickup_start_at, t.pickup_end_at));
-        texto('producto', t.cantidad + ' × ' + t.oferta);
+        // Una fila por parte del retiro de un pedido (4403): con el código
+        // le entregan todas, así que quien va tiene que ver todas, y lo
+        // pagado es la suma.
+        // Por kilo (1993), la cantidad son pasos de `gramos`: "1,5 kg de
+        // Queso", no "3 × Queso", que hacía pedir tres kilos. Como la app.
+        texto('producto', filas.map(function (f) {
+          if (f.vende_por === 'kilo' && f.gramos) {
+            var kg = String(Math.round(f.cantidad * f.gramos / 10) / 100)
+              .replace('.', ',');
+            return kg + ' kg de ' + f.oferta;
+          }
+          return f.cantidad + ' × ' + f.oferta;
+        }).join(' · '));
+        var aPagar = null, pagado = 0;
+        filas.forEach(function (f) {
+          pagado += Number(f.total_pagado || 0);
+          if (f.a_pagar != null) aPagar = (aPagar || 0) + Number(f.a_pagar);
+        });
         // Para pagar en el local (0910), quien va tiene que llevar la plata.
-        texto('pagado', t.a_pagar != null
-          ? 'Se paga al retirar: ' + plata(t.a_pagar)
-          : 'Ya está pagado: ' + plata(t.total_pagado));
+        texto('pagado', aPagar != null
+          ? 'Se paga al retirar: ' + plata(aPagar)
+          : 'Ya está pagado: ' + plata(pagado));
         document.getElementById('ticket').hidden = false;
       })
       .catch(function () { document.getElementById('error').hidden = false; });
