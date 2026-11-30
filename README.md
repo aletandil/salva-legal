@@ -1,10 +1,8 @@
 # salva-legal: el sitio de Oportia
 
-Oportia se llamaba Salvá hasta el 30/11/2026. El dominio, los mails y los
-esquemas `salva://` no cambiaron (eso queda para una segunda etapa); el pie
-de la portada, de `para-comercios.html` y de las legales dice "antes Salvá"
-para quien busque el nombre viejo, y el JSON-LD lo lleva como
-`alternateName`.
+Oportia se llamaba Salvá hasta el 30/11/2026, antes de salir al público, así
+que el sitio no menciona el nombre viejo. El dominio, los mails y los
+esquemas `salva://` no cambiaron (eso queda para una segunda etapa).
 
 Todo lo que se ve en **https://salvaapp.com.ar**: la portada, las páginas
 legales y las páginas a las que llevan los links que manda la app. Es HTML,
