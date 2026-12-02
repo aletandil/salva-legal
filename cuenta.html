@@ -91,7 +91,9 @@
       computadora, abrilo desde el email en tu teléfono.</p>
   </div>
 
-  <div class="tarjeta" id="general" hidden>
+  <!-- La general se ve de entrada y el script la cambia por la que toca:
+       sin JavaScript, todas escondidas dejaban la página vacía. -->
+  <div class="tarjeta" id="general">
     <div class="sello" aria-hidden="true">&#10003;</div>
     <h1>Listo, volvé a Oportia</h1>
     <p style="margin:0">Si estabas confirmando tu cuenta, ya quedó confirmada: entrá a la app con tu
@@ -155,6 +157,7 @@
       : 'salva://' + camino;
 
     var tarjeta = error ? 'vencido' : tipo === 'alta' ? 'alta' : tipo === 'clave' ? 'clave' : 'general';
+    document.getElementById('general').hidden = tarjeta !== 'general';
     document.getElementById(tarjeta).hidden = false;
     // Sólo en iPhone: en Android el `intent:` ya cae en Play si no está la
     // app. Sin la dirección del App Store (tiendas.js no cargó), sin botón.
