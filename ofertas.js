@@ -235,38 +235,76 @@
   // ---------------------------------------------------------------- tiendas
 
   // Lo que va en el referrer de Play: Play lo guarda con la instalación y
-  // la app lo lee al abrir por primera vez (de dónde vino quien instaló).
+  // la app lo lee al abrir por primera vez (de dónde vino quien instaló,
+  // `origenDelReferrer` en lib/features/auth/data/origen_de_la_cuenta.dart).
   //
-  // `utm_source=sitio` y `utm_medium` la página (`hoy` o `comercio`),
-  // con la ciudad o el local en `utm_content`. Si el link que trajo a la
-  // persona ya traía su `utm_source` —el de la bio de Instagram, el de una
-  // nota— se respeta ése, y su `utm_campaign`: es el dato más fino. Y si
-  // trae `codigo` (el de invitación de quien lo compartió), va como
-  // `utm_source=invitacion`, igual que oferta.html: es lo que busca la app
-  // para precompletar "¿Te invitó alguien?". Todo lo de afuera, sólo con
+  // Las UTM del link con que se abrió la página, si las trae: el QR del
+  // cartel llega con `utm_source=cartel&utm_medium=qr&utm_campaign=local`,
+  // una oferta que compartió el comercio con `utm_source=comercio`, la bio
+  // de Instagram con las suyas. Son el dato más fino y la base atribuye por
+  // ellas, así que se pasan tal cual. Sin UTM, las del sitio:
+  // `utm_source=sitio` y `utm_medium` la página (`hoy`, `comercio`,
+  // `oferta`). Antes el medio era siempre la página, y el `qr` del cartel
+  // llegaba a la app como `comercio`.
+  //
+  // El id (la ciudad, el local o la oferta) va en `utm_content`, para Play
+  // Console. En la página de un local va además en `comercio=<id>`, que es
+  // donde lo busca la app: sin eso, quien instalaba desde el cartel no
+  // quedaba como cliente que trajo ese local.
+  //
+  // Si el link trae `codigo` (el de invitación de quien lo compartió), va
+  // como `utm_source=invitacion`: es lo que busca la app para precompletar
+  // "¿Te invitó alguien?" (`codigoDelReferrer`). Todo lo de afuera, sólo con
   // la forma esperada.
-  function referrer(medio, contenido, consulta) {
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  function utmDelLink(pagina, consulta) {
     var q = new URLSearchParams(consulta || '');
+    var limpia = function (clave, largo) {
+      var v = (q.get(clave) || '').trim().toLowerCase();
+      return new RegExp('^[a-z0-9_.-]{1,' + largo + '}$').test(v) ? v : '';
+    };
     var codigo = (q.get('codigo') || '').trim().toUpperCase();
-    var fuente = (q.get('utm_source') || '').trim().toLowerCase();
-    var campana = (q.get('utm_campaign') || '').trim().toLowerCase();
-    var partes = /^[A-Z0-9]{8}$/.test(codigo)
-      ? ['utm_source=invitacion', 'codigo=' + codigo]
-      : ['utm_source=' + (/^[a-z0-9_.-]{1,40}$/.test(fuente) ? fuente : 'sitio')];
-    partes.push('utm_medium=' + medio);
+    return {
+      codigo: /^[A-Z0-9]{8}$/.test(codigo) ? codigo : '',
+      fuente: limpia('utm_source', 40) || 'sitio',
+      medio: limpia('utm_medium', 40) || pagina,
+      campana: limpia('utm_campaign', 60)
+    };
+  }
+
+  function referrer(pagina, contenido, consulta) {
+    var u = utmDelLink(pagina, consulta);
+    var partes = u.codigo
+      ? ['utm_source=invitacion', 'codigo=' + u.codigo]
+      : ['utm_source=' + u.fuente];
+    partes.push('utm_medium=' + u.medio);
     if (contenido) partes.push('utm_content=' + encodeURIComponent(contenido));
-    if (/^[a-z0-9_.-]{1,60}$/.test(campana)) partes.push('utm_campaign=' + campana);
+    if (u.campana) partes.push('utm_campaign=' + u.campana);
+    if (pagina === 'comercio' && UUID.test(contenido || '')) partes.push('comercio=' + contenido.toLowerCase());
     return partes.join('&');
   }
 
-  function play(medio, contenido, consulta) {
+  function play(pagina, contenido, consulta) {
     return 'https://play.google.com/store/apps/details?id=' + PAQUETE +
-      '&referrer=' + encodeURIComponent(referrer(medio, contenido, consulta));
+      '&referrer=' + encodeURIComponent(referrer(pagina, contenido, consulta));
   }
 
   // `salva://<camino>` abre la app; en Android por `intent:`, que si no la
   // tiene manda a Play (con el mismo referrer).
-  function abrirLaApp(camino, linkAPlay, android) {
+  //
+  // Con `consulta` (el `location.search` de la página), el salto lleva las
+  // UTM: la app las lee del link que la abre (`origenDelEnlace`) igual que
+  // del App Link, y sin ellas quien llegaba por el cartel y ya tenía la app
+  // entraba sin origen. Las mismas que van a Play, sin el código de
+  // invitación, que la app no lee de un link.
+  function abrirLaApp(camino, linkAPlay, android, consulta) {
+    if (consulta != null) {
+      var u = utmDelLink(camino.split(/[/?]/)[0], consulta);
+      var utm = ['utm_source=' + u.fuente, 'utm_medium=' + u.medio];
+      if (u.campana) utm.push('utm_campaign=' + u.campana);
+      camino += (camino.indexOf('?') < 0 ? '?' : '&') + utm.join('&');
+    }
     return android
       ? 'intent://' + camino + '#Intent;scheme=salva;package=' + PAQUETE +
         ';S.browser_fallback_url=' + encodeURIComponent(linkAPlay) + ';end'
@@ -327,6 +365,7 @@
     filaDeLocal: filaDeLocal,
     contenidoDeCiudad: contenidoDeCiudad,
     contenidoDelLocal: contenidoDelLocal,
+    utmDelLink: utmDelLink,
     referrer: referrer,
     play: play,
     abrirLaApp: abrirLaApp,

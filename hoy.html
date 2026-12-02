@@ -67,7 +67,7 @@
     bajar.href = S.IOS && appStore ? appStore : aPlay;
     if (S.IOS && !appStore) bajar.hidden = true;
     if (valido) {
-      var abrir = S.abrirLaApp('hoy/' + encodeURIComponent(slug), aPlay, S.ANDROID);
+      var abrir = S.abrirLaApp('hoy/' + encodeURIComponent(slug), aPlay, S.ANDROID, location.search);
       ['abrir', 'abrir-fijo'].forEach(function (id) {
         var a = document.getElementById(id);
         a.href = abrir;

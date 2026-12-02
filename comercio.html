@@ -47,8 +47,9 @@
     var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
     var valido = UUID.test(id);
 
-    // El id del local en el referrer: así se ve cuánta gente trae cada
-    // cartel. La ficha de Apple no tiene referrer.
+    // El id del local en el referrer (`comercio=<id>`, con las UTM del
+    // cartel o del link): así la app sabe qué local trajo a quien instaló.
+    // La ficha de Apple no tiene referrer.
     var aPlay = S.play('comercio', valido ? id : '', location.search);
     var appStore = window.SALVA_APP_STORE || '';
     document.getElementById('play').href = aPlay;
@@ -58,7 +59,7 @@
     bajar.href = S.IOS && appStore ? appStore : aPlay;
     if (S.IOS && !appStore) bajar.hidden = true;
     if (valido) {
-      var abrir = S.abrirLaApp('comercio/' + encodeURIComponent(id), aPlay, S.ANDROID);
+      var abrir = S.abrirLaApp('comercio/' + encodeURIComponent(id), aPlay, S.ANDROID, location.search);
       ['abrir', 'abrir-fijo'].forEach(function (x) {
         var a = document.getElementById(x);
         a.href = abrir;
