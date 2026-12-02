@@ -35,7 +35,8 @@
   document.documentElement.classList.add('js');
 </script>
 <!-- La dirección del App Store vive en tiendas.js; tiene que ir antes que
-     portada.js, que la usa para convertir los botones en links. -->
+     portada.js, que la pone en los botones (vienen con la misma, para andar
+     sin JavaScript). -->
 <script src="tiendas.js" defer></script>
 <script src="portada.js" defer></script>
 <script type="application/ld+json">
@@ -200,13 +201,13 @@
         <h1 id="titulo-hero" data-entrada style="--i:2">Dale otra <span class="destacado">oportunidad.<svg class="chispas" viewBox="0 0 40 40" aria-hidden="true"><g stroke="url(#g-rayo)" stroke-width="4.5" stroke-linecap="round" fill="none"><path class="ch c1" d="M20,22 V6"/><path class="ch c2" d="M10,25 L3,18"/><path class="ch c3" d="M30,25 L37,18"/></g></svg></span></h1>
         <p class="bajada" data-entrada style="--i:3">A lo que sobró, a lo que vence pronto y a las súper ofertas que los comercios publican. Lo reservás en la app, lo pagás y lo pasás a buscar.</p>
         <div class="tiendas" id="bajar" data-entrada style="--i:4">
-          <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva">
+          <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dinicio">
             <img src="img/google-play-es-290.webp" srcset="img/google-play-es-290.webp 290w, img/google-play-es.png 646w" sizes="145px" width="646" height="250" alt="Disponible en Google Play">
           </a>
-          <span class="tienda tienda-ios" data-app-store>
+          <a class="tienda tienda-ios" data-app-store href="https://apps.apple.com/ar/app/id6832731397">
             <svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg>
             <span><small>Descargalo en</small><b>App Store</b></span>
-          </span>
+          </a>
         </div>
         <ul class="beneficios" data-entrada style="--i:5">
           <li><svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>Mirás sin crear cuenta</li>
@@ -683,13 +684,13 @@
             <li>Cuando lo aprobamos te avisamos, y ya podés publicar. Ahí arrancan tus 2 meses sin comisión.</li>
           </ol>
           <div class="tiendas">
-            <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva">
+            <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dinicio">
               <img src="img/google-play-es-290.webp" srcset="img/google-play-es-290.webp 290w, img/google-play-es.png 646w" sizes="145px" width="646" height="250" loading="lazy" alt="Disponible en Google Play">
             </a>
-            <span class="tienda tienda-ios" data-app-store>
+            <a class="tienda tienda-ios" data-app-store href="https://apps.apple.com/ar/app/id6832731397">
               <svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg>
               <span><small>Descargalo en</small><b>App Store</b></span>
-            </span>
+            </a>
           </div>
         </div>
         <div class="condiciones" id="condiciones" data-entrada style="--i:1">
@@ -776,13 +777,13 @@
       <h2 id="titulo-cierre">¿Qué hay cerca tuyo hoy?</h2>
       <p class="bajada" style="margin-inline:auto">Bajá Oportia y fijate. Los comercios publican más cerca del cierre.</p>
       <div class="tiendas">
-        <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva">
+        <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dinicio">
           <img src="img/google-play-es-290.webp" srcset="img/google-play-es-290.webp 290w, img/google-play-es.png 646w" sizes="145px" width="646" height="250" loading="lazy" alt="Disponible en Google Play">
         </a>
-        <span class="tienda tienda-ios" data-app-store>
+        <a class="tienda tienda-ios" data-app-store href="https://apps.apple.com/ar/app/id6832731397">
           <svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg>
           <span><small>Descargalo en</small><b>App Store</b></span>
-        </span>
+        </a>
       </div>
       <p class="cierre-comercio">¿Tenés un local? <a href="para-comercios.html">Mirá todo lo que trae Oportia para comercios</a>.</p>
     </div>
@@ -816,7 +817,7 @@
       <h2 id="pie-contacto">Contacto</h2>
       <ul>
         <li><a href="mailto:soporte@oportia.com.ar">soporte@oportia.com.ar</a></li>
-        <li><a href="https://play.google.com/store/apps/details?id=com.oportia.salva">Oportia en Google Play</a></li>
+        <li><a href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dinicio">Oportia en Google Play</a></li>
       </ul>
     </nav>
     <p class="legal">© 2026 Oportia · Argentina. Google Play y el logo de Google Play son marcas de Google LLC.</p>
