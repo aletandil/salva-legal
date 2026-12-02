@@ -28,7 +28,7 @@
 <header><a class="marca" href="./"><img src="favicon.svg" alt="" width="30" height="30"> Oportia</a></header>
 <main>
   <h1>Política de privacidad</h1>
-  <p class="fecha">Última actualización: 30 de noviembre de 2026</p>
+  <p class="fecha">Última actualización: 2 de diciembre de 2026</p>
 
   <p>Oportia conecta comercios que tienen productos por vencer con personas
   que los compran a precio rebajado. Esta página explica, sin vueltas, qué datos
@@ -36,20 +36,23 @@
   <a href="mailto:soporte@oportia.com.ar">soporte@oportia.com.ar</a>.</p>
 
   <h2>Qué datos recopilamos</h2>
-  <table>
+  <!-- En un teléfono angosto, cada fila se apila (estilo.css, .apilable):
+       las tres columnas a 360 px desbordaban la pantalla. -->
+  <div class="tabla">
+  <table class="apilable">
     <tr><th>Dato</th><th>Para qué</th><th>Se guarda</th></tr>
     <tr>
-      <td>Correo electrónico y nombre</td>
-      <td>Crear tu cuenta, identificarte en el mostrador al retirar y avisarte
+      <td data-titulo="Dato">Correo electrónico y nombre</td>
+      <td data-titulo="Para qué">Crear tu cuenta, identificarte en el mostrador al retirar y avisarte
           por correo si tenés que recuperar la contraseña.</td>
-      <td>Sí, mientras tengas cuenta.</td>
+      <td data-titulo="Se guarda">Sí, mientras tengas cuenta.</td>
     </tr>
     <tr>
-      <td>Ubicación aproximada o precisa</td>
-      <td>Ordenar el listado por cercanía, calcular a cuántas cuadras te queda
+      <td data-titulo="Dato">Ubicación aproximada o precisa</td>
+      <td data-titulo="Para qué">Ordenar el listado por cercanía, calcular a cuántas cuadras te queda
           cada comercio y, si tenés encendido el aviso de ofertas cerca,
           avisarte cuando un comercio cercano publica algo.</td>
-      <td>Para ordenar el listado, <strong>no</strong>: viaja con la consulta y se
+      <td data-titulo="Se guarda">Para ordenar el listado, <strong>no</strong>: viaja con la consulta y se
           descarta. Para el aviso de ofertas cerca guardamos una sola posición,
           la última, <strong>redondeada a unos cien metros</strong>: alcanza para
           saber si un local te queda a diez cuadras y no dice dónde vivís. Se
@@ -58,52 +61,81 @@
           nada y la app usa el centro de la ciudad que elegiste.</td>
     </tr>
     <tr>
-      <td>Tus reservas y compras</td>
-      <td>Que el comercio sepa qué apartaste, y que vos tengas el historial y el
+      <td data-titulo="Dato">Tus reservas y compras</td>
+      <td data-titulo="Para qué">Que el comercio sepa qué apartaste, y que vos tengas el historial y el
           código de retiro.</td>
-      <td>Sí. Las compras pagadas se conservan aunque borres la cuenta, sin tu
+      <td data-titulo="Se guarda">Sí. Las compras pagadas se conservan aunque borres la cuenta, sin tu
           nombre: son el comprobante contable del comercio.</td>
     </tr>
     <tr>
-      <td>Fotos que subís</td>
-      <td>Tu foto de perfil, si querés poner una. Y, si tenés un comercio, la
+      <td data-titulo="Dato">Fotos que subís</td>
+      <td data-titulo="Para qué">Tu foto de perfil, si querés poner una. Y, si tenés un comercio, la
           foto del local y las de tus ofertas.</td>
-      <td>Sí, hasta que las cambies o las borres. Tu foto de perfil
+      <td data-titulo="Se guarda">Sí, hasta que las cambies o las borres. Tu foto de perfil
           <strong>sólo la ves vos</strong>: no la ven los comercios ni otras
           personas. Si borrás la cuenta, se borra.</td>
     </tr>
     <tr>
-      <td>Teléfono del comercio</td>
-      <td>Sólo aplica a comercios: lo ven los clientes para comunicarse con el
+      <td data-titulo="Dato">Teléfono del comercio</td>
+      <td data-titulo="Para qué">Sólo aplica a comercios: lo ven los clientes para comunicarse con el
           local. Si además activás <em>Recibir novedades de Oportia por
           WhatsApp</em>, lo usamos para escribirte novedades de la plataforma.</td>
-      <td>Sí, mientras tengas el comercio. Las novedades las podés apagar
+      <td data-titulo="Se guarda">Sí, mientras tengas el comercio. Las novedades las podés apagar
           cuando quieras desde el perfil del comercio; guardamos la fecha en
           que las aceptaste.</td>
     </tr>
     <tr>
-      <td>Datos de cobro del comercio</td>
-      <td>Sólo aplica a comercios: el CBU, CVU o alias, el titular y el CUIT o
+      <td data-titulo="Dato">Datos de cobro del comercio</td>
+      <td data-titulo="Para qué">Sólo aplica a comercios: el CBU, CVU o alias, el titular y el CUIT o
           CUIL de la cuenta donde le transferimos lo que vende. Los ven el
           dueño del local y quienes en Oportia hacen las transferencias. Cada
           cambio queda registrado, y lo confirmamos con el comercio antes de
           transferir.</td>
-      <td>Sí, mientras tengas el comercio. Cada transferencia guarda a qué
+      <td data-titulo="Se guarda">Sí, mientras tengas el comercio. Cada transferencia guarda a qué
           cuenta se hizo, y eso se conserva aunque cierres el comercio: es parte
           de la contabilidad.</td>
     </tr>
     <tr>
-      <td>Identificador del dispositivo para notificaciones</td>
-      <td>Avisarte cuando un comercio que seguís, o uno que te queda cerca,
+      <td data-titulo="Dato">Identificador del dispositivo para notificaciones</td>
+      <td data-titulo="Para qué">Avisarte cuando un comercio que seguís, o uno que te queda cerca,
           publica una oferta, y avisarte de novedades de tus reservas.</td>
-      <td>Sí, mientras tengas los avisos encendidos. Al cerrar sesión se borra.</td>
+      <td data-titulo="Se guarda">Sí, mientras tengas los avisos encendidos. Al cerrar sesión se borra.</td>
     </tr>
     <tr>
-      <td>Datos de uso y errores</td>
-      <td>Saber qué pantallas se usan y enterarnos de que la app se cerró sola.</td>
-      <td>Sí, de forma agregada, en Google Firebase.</td>
+      <td data-titulo="Dato">Reseñas</td>
+      <td data-titulo="Para qué">Las estrellas, el comentario y las fotos que dejás sobre una compra
+          retirada, para que otras personas sepan cómo es el local. Las ve
+          <strong>cualquiera</strong> en la tienda del comercio, también sin
+          cuenta, con tu nombre de pila (sin apellido, sin correo y sin tu foto
+          de perfil). El comercio las puede responder.</td>
+      <td data-titulo="Se guarda">Sí, mientras tengas la cuenta. Si la borrás, se borran.</td>
+    </tr>
+    <tr>
+      <td data-titulo="Dato">Cómo llegaste a Oportia</td>
+      <td data-titulo="Para qué">Saber qué canales traen gente y contarle a cada comercio cuántos
+          clientes trajo. Si abriste la app o la bajaste desde un link nuestro
+          —el cartel o la página de un local, una oferta compartida, una
+          publicación—, guardamos de dónde venía ese link (por ejemplo
+          <em>cartel</em> o <em>instagram</em>, lo que en la web se llama
+          UTM) y, en Android, lo mismo que Google Play nos pasa al instalar.
+          Si llegaste por un local —su cartel, su página, una oferta que
+          compartió él—, guardamos también ese local; y si no, el de tu
+          primera compra, cuando la hacés en la primera semana de tu cuenta.</td>
+      <td data-titulo="Se guarda">Sí, mientras tengas la cuenta. Antes de que la crees, queda sólo en
+          tu teléfono, y se descarta a los 30 días. El comercio ve
+          <strong>cuántos</strong> clientes trajo, nunca quiénes.</td>
+    </tr>
+    <tr>
+      <td data-titulo="Dato">Datos de uso y errores</td>
+      <td data-titulo="Para qué">Saber qué pantallas se usan y enterarnos de que la app se cerró sola
+          o falló, para arreglarlo.</td>
+      <td data-titulo="Se guarda">Sí, en Google Firebase. Los datos de uso, sin tu cuenta: no le
+          mandamos tu identificador. Los reportes de error, en cambio, llevan
+          el identificador interno de tu cuenta (no tu nombre ni tu correo),
+          para poder ver qué le pasó a quien tuvo el problema.</td>
     </tr>
   </table>
+  </div>
 
   <h2>Qué NO recopilamos</h2>
   <p>No pedimos ni guardamos datos de tu tarjeta. Los pagos los procesa
@@ -115,6 +147,9 @@
   <ul>
     <li><strong>El comercio donde comprás</strong> ve tu nombre, qué reservaste y
     el código de retiro. No ve tu correo ni tu ubicación.</li>
+    <li><strong>Las demás personas que usan Oportia</strong>, y cualquiera que
+    mire la tienda de un comercio, ven tus reseñas de ese comercio con tu
+    nombre de pila.</li>
     <li><strong>Mercado Pago</strong>, para cobrar. Se rige por su propia política.</li>
     <li><strong>Supabase</strong> (base de datos) y <strong>Google Firebase</strong>
     (notificaciones, estadísticas y reportes de error), como proveedores de
@@ -151,8 +186,8 @@
   atiende las denuncias por incumplimiento.</p>
 
   <h2>Menores</h2>
-  <p>Oportia no está dirigida a menores de 13 años y no recopilamos datos de forma
-  consciente de ellos.</p>
+  <p>Oportia es para mayores de 18 años: se usa para comprar y pagar. No está
+  dirigida a menores y no recopilamos datos de ellos de forma consciente.</p>
 
   <h2>Cambios</h2>
   <p>Si esto cambia, actualizamos la fecha de arriba y avisamos dentro de la app
