@@ -98,3 +98,20 @@ footer {
   border-top: 1px solid var(--borde);
   color: var(--tinta-suave); font-size: 14px;
 }
+/* Una tabla de tres columnas de texto (la de privacidad.html) no entra en
+   un teléfono: a 360 px desbordaba la pantalla y se leía de costado. En
+   angosto, cada fila se apila y cada celda dice de qué columna es
+   (`data-titulo`). El contenedor con scroll queda por si otra tabla no
+   lleva la clase. */
+.tabla { overflow-x: auto; }
+@media (max-width: 560px) {
+  table.apilable, .apilable tbody, .apilable tr, .apilable td { display: block; width: 100%; }
+  .apilable tr:first-child { display: none; }
+  .apilable tr { padding: 12px 0; border-bottom: 1px solid var(--borde); }
+  .apilable td { border: 0; padding: 2px 0 8px; }
+  .apilable td::before {
+    content: attr(data-titulo); display: block;
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--tinta-suave);
+  }
+}

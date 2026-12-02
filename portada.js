@@ -2,7 +2,7 @@
 // que se tacha y la reserva del teléfono (que termina en el ticket), los QR
 // de las pantallitas, la cabecera que gana borde al bajar, el menú del
 // teléfono, el recorrido de "Cómo funciona", la sección del menú en la que
-// estás y los botones del App Store.
+// estás, y los botones del App Store y de Play.
 //
 // Nada de esto es necesario para leer la página: sin JS, todo está visible
 // desde el principio (el CSS sólo esconde con `.js`), y con "reducir
@@ -11,26 +11,47 @@
   'use strict';
 
   // ----- App Store -----
-  // La URL vive en un solo lugar, tiendas.js, que se carga antes que este
-  // archivo. El HTML trae los botones como <span> y acá se vuelven links: así
-  // la URL no se repite en cada botón. Si tiendas.js no está o la deja
-  // vacía, quedan como "Próximamente" y no llevan a ningún lado.
+  // Los botones vienen como links reales a la ficha, para que anden sin
+  // JavaScript (antes eran <span> que este archivo convertía, y sin JS no
+  // llevaban a ningún lado). La URL de verdad vive en tiendas.js, que se
+  // carga antes que este archivo: si cambia, acá se pone la nueva. Si
+  // tiendas.js la deja vacía, quedan como "Próximamente", sin `href`.
   var appStore = (window.SALVA_APP_STORE || '').trim();
-  if (!/^https:\/\/apps\.apple\.com\//.test(appStore)) {
-    document.querySelectorAll('[data-app-store]').forEach(function (el) {
+  document.querySelectorAll('[data-app-store]').forEach(function (el) {
+    if (/^https:\/\/apps\.apple\.com\//.test(appStore)) {
+      el.href = appStore;
+    } else {
+      el.removeAttribute('href');
       el.setAttribute('aria-disabled', 'true');
       el.querySelector('small').textContent = 'Próximamente en';
+    }
+  });
+
+  // ----- Google Play -----
+  // Los botones traen en el `referrer` que vinieron del sitio
+  // (`utm_source=sitio`, `utm_medium` la página). Si la página se abrió
+  // con UTM propias —la bio de Instagram, una nota, una campaña—, van ésas,
+  // que son el dato más fino (docs/features/origen-de-las-cuentas.md en el
+  // repo de la app). Sólo con la forma esperada: vienen de afuera.
+  (function () {
+    var q = new URLSearchParams(location.search), del = {};
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = (q.get(k) || '').trim().toLowerCase();
+      if (/^[a-z0-9_.-]{1,40}$/.test(v)) del[k] = v;
     });
-  } else {
-    document.querySelectorAll('[data-app-store]').forEach(function (el) {
-      var a = document.createElement('a');
-      a.className = el.className;
-      a.href = appStore;
-      a.innerHTML = el.innerHTML;
-      a.querySelector('small').textContent = 'Descargalo en';
-      el.replaceWith(a);
-    });
-  }
+    if (!del.utm_source) return;
+    document.querySelectorAll('a[href^="https://play.google.com/store/apps/details?id=com.oportia.salva"]')
+      .forEach(function (a) {
+        var u = new URL(a.href);
+        var propio = new URLSearchParams(u.searchParams.get('referrer') || '');
+        var partes = ['utm_source=' + del.utm_source];
+        var medio = del.utm_medium || propio.get('utm_medium');
+        if (medio) partes.push('utm_medium=' + medio);
+        if (del.utm_campaign) partes.push('utm_campaign=' + del.utm_campaign);
+        u.searchParams.set('referrer', partes.join('&'));
+        a.href = u.toString();
+      });
+  })();
 
   // ----- Los QR de las pantallitas -----
   // Un QR de mentira pero con cara de QR: los tres cuadrados de las esquinas,

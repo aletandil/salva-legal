@@ -21,14 +21,17 @@
 <meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06245E">
-<link rel="icon" href="icono.png">
-<link rel="stylesheet" href="estilo.css">
+<link rel="icon" href="/icono.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/estilo.css">
 <!-- La dirección del App Store (window.SALVA_APP_STORE) vive en tiendas.js;
      el precio, el horario de retiro y la foto de ejemplo, en ofertas.js,
      para que la oferta diga lo mismo acá que en la lista de /hoy y en la
      vista previa. Con defer corren antes del DOMContentLoaded de abajo. -->
-<script src="tiendas.js" defer></script>
-<script src="ofertas.js" defer></script>
+<script src="/tiendas.js" defer></script>
+<script src="/ofertas.js" defer></script>
+<!-- Sin JavaScript, el esqueleto de carga no se va nunca: ver el <noscript> de abajo. -->
+<noscript><style>#cargando { display: none; }</style></noscript>
 <style>
   /* Los colores de la app (Azul Salvá, 2026-10-28) para esta página, que es
      la primera vez que alguien ve Oportia. El resto del sitio sigue con la
@@ -119,26 +122,21 @@
     }
   })();
   var PAQUETE = 'com.oportia.salva';
-  // Con el id de la oferta en el referrer: Play lo guarda con la
-  // instalación, y así se puede medir cuántas instalaciones trae un link
-  // compartido, y cuál.
+  // El referrer de Play lo arma ofertas.js, igual que en hoy.html y
+  // comercio.html: las UTM con que se abrió el link (la base atribuye la
+  // cuenta al local sólo si la oferta la compartió el comercio,
+  // `utm_source=comercio` o `cartel`), el id de la oferta en `utm_content`
+  // y, si trae `codigo`, `utm_source=invitacion` con el código, que la app
+  // usa para precompletar "¿Te invitó alguien?". Antes iba siempre
+  // `utm_source=compartir` y se perdía quién la había compartido.
   //
-  // Si el link trae `codigo` (el de invitación de quien la compartió, desde
-  // la app), va en el referrer con `utm_source=invitacion`: es lo que la app
-  // busca para precompletar "¿Te invitó alguien?" (`codigoDelReferrer`).
-  // Se pierde el "compartir" en el conteo de Play, pero una instalación con
-  // código es una invitación, y sin ese origen la app no lo toma. Sólo un
-  // código con la forma de los que reparte la base: viene de afuera.
-  var CODIGO = (function () {
-    var c = (new URLSearchParams(location.search).get('codigo') || '').trim().toUpperCase();
-    return /^[A-Z0-9]{8}$/.test(c) ? c : '';
-  })();
+  // Sin ofertas.js (no cargó), lo mínimo: que vino del sitio, por una
+  // oferta.
   function play(id) {
-    var origen = CODIGO
-      ? 'utm_source=invitacion&codigo=' + encodeURIComponent(CODIGO) + '&utm_medium=oferta'
-      : 'utm_source=compartir&utm_medium=oferta';
+    var S = window.SalvaOfertas;
+    if (S) return S.play('oferta', id, location.search);
     return 'https://play.google.com/store/apps/details?id=' + PAQUETE +
-      '&referrer=' + encodeURIComponent(origen + (id ? '&utm_content=' + id : ''));
+      '&referrer=' + encodeURIComponent('utm_source=sitio&utm_medium=oferta' + (id ? '&utm_content=' + id : ''));
   }
   // iPhone y iPad (los iPad nuevos se presentan como Mac con pantalla
   // táctil): ahí el botón de bajar va al App Store. La ficha de Apple no
@@ -192,9 +190,13 @@
 
   // En Android, una dirección `intent:` abre la app si está y, si no, Play.
   // En el resto, el esquema propio: sin la app no pasa nada, y para eso está
-  // el otro botón.
+  // el otro botón. Con las UTM del link, que la app lee del `salva://` como
+  // del App Link (`origenDelEnlace`): quien ya tenía la app y abrió la
+  // oferta que compartió un local queda como traído por ese local.
   function enlaceALaApp(id) {
     var camino = 'oferta/' + encodeURIComponent(id);
+    var S = window.SalvaOfertas;
+    if (S) return S.abrirLaApp(camino, play(id), ANDROID, location.search);
     if (ANDROID) {
       return 'intent://' + camino + '#Intent;scheme=salva;package=' + PAQUETE +
              ';S.browser_fallback_url=' + encodeURIComponent(play(id)) + ';end';
@@ -299,7 +301,7 @@
 </head>
 <body>
 <main>
-  <a class="marca" href="index.html"><img src="icono.png" alt="">Oportia</a>
+  <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 
   <div class="oferta" id="cargando" aria-busy="true">
     <div class="foto"></div>
@@ -347,6 +349,22 @@
     volvé a abrir el link.</p>
   </div>
 
+  <!-- Sin JavaScript (un lector, un navegador con los scripts apagados) la
+       oferta no se puede pedir a la base, y el esqueleto quedaba para
+       siempre. Se cambia por un aviso con salida: la app y las ofertas de
+       hoy. El botón de Play de abajo ya está, con su dirección de siempre. -->
+  <noscript>
+    <div class="tarjeta">
+      <p style="margin-top:0"><strong>Te compartieron una oferta de Oportia.</strong></p>
+      <p>Para ver qué es, cuánto sale y hasta qué hora se retira, abrí este
+      link en el navegador del teléfono, o abrí la app y buscala en el inicio.</p>
+      <p style="margin-bottom:0"><a href="/hoy">Mirá las ofertas de hoy en tu ciudad</a></p>
+    </div>
+    <div class="botones" style="margin-bottom:0">
+      <a class="boton borde" href="salva://hoy">Abrir la app</a>
+    </div>
+  </noscript>
+
   <div class="botones">
     <a class="boton lleno play" id="bajar" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Descargar en Google Play</a>
     <a class="boton borde" id="abrir" hidden href="#">Abrir en la app</a>
@@ -355,6 +373,6 @@
   rebajado. Comercios de tu ciudad publican ofertas de lo que tiene
   vencimiento; vos lo reservás, lo pagás y lo retirás.</p>
 </main>
-<footer>Oportia · <a href="privacidad.html">Privacidad</a> · <a href="terminos.html">Términos</a></footer>
+<footer>Oportia · <a href="/">Inicio</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>
 </body>
 </html>

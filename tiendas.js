@@ -12,4 +12,7 @@
 // Si algún día hubiera que bajarla, vaciarla alcanza: los botones de la
 // portada vuelven a "Próximamente" y las páginas sueltas esconden el botón
 // en iPhone en vez de mandar a una ficha que no existe.
+// Los botones de la portada y de para-comercios ya traen esta misma
+// dirección en el HTML, para andar sin JavaScript: si cambia, cambiarla
+// también ahí.
 window.SALVA_APP_STORE = 'https://apps.apple.com/ar/app/id6832731397';
