@@ -21,16 +21,30 @@
 <meta property="og:image:height" content="500">
 <meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilo.css">
 <script>
+  // La invitación a un equipo (0702) o a quedarse con el local que cargó un
+  // vendedor. El token va en el #.
+  //
+  // No se salta sola a la app: en un iPhone sin la app, Safari mostraba
+  // "la dirección no es válida" encima de la página, y quien recibía la
+  // invitación creía que el link estaba roto. El salto es el botón, como
+  // en oferta.html y comercio.html.
   document.addEventListener('DOMContentLoaded', function () {
     var token = location.hash.replace(/^#/, '');
     if (!/^[0-9a-f]{48}$/.test(token)) { document.getElementById('nosirve').hidden = false; return; }
-    var abrir = document.getElementById('abrir');
-    abrir.href = 'salva://equipo?t=' + token;
+    // Las UTM del link (la del vendedor trae `utm_source=vendedor`), que la
+    // app lee del `salva://` (`origenDelEnlace`). Sólo con la forma esperada:
+    // vienen de afuera.
+    var q = new URLSearchParams(location.search), utm = '';
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = (q.get(k) || '').trim().toLowerCase();
+      if (/^[a-z0-9_.-]{1,40}$/.test(v)) utm += '&' + k + '=' + v;
+    });
+    document.getElementById('abrir').href = 'salva://equipo?t=' + token + utm;
     document.getElementById('invitacion').hidden = false;
-    // Con la app instalada se abre sola; si no, queda la página.
-    location.href = abrir.href;
   });
 </script>
 </head>
@@ -51,10 +65,20 @@
     <p style="margin-bottom:0">Pedile a quien te invitó que te lo mande de nuevo.</p>
   </div>
 
+  <!-- Sin JavaScript la tarjeta de arriba no aparece (el token se lee del
+       #): al menos, qué hacer con el link. -->
+  <noscript>
+    <div class="tarjeta">
+      <p style="margin:0">Abrí este link en el navegador del teléfono para
+      aceptar la invitación, o copialo y pegalo en la app, como dice abajo.</p>
+    </div>
+  </noscript>
+
   <p style="color:var(--tinta-suave);font-size:14px">
-    ¿No tenés la app? Bajala de Google Play o del App Store buscando
-    <strong>Oportia</strong>, entrá y pegá este link en Perfil → "Unirme al
-    equipo de un local".</p>
+    ¿No tenés la app? Bajala de
+    <a href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dequipo">Google Play</a>
+    o del <a href="https://apps.apple.com/ar/app/id6832731397">App Store</a>,
+    entrá y pegá este link en Perfil → "Unirme al equipo de un local".</p>
 </main>
 <footer>Oportia</footer>
 </body>
