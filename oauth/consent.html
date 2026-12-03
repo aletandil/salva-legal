@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oportia</title>
+<!--
+  El permiso que pide una app al conectarse a Oportia (ChatGPT). Supabase
+  Auth manda acá: Site URL + /oauth/consent?authorization_id=…. El permiso
+  se da en el panel del comercio, que usa rutas con #, así que esta página
+  sólo reenvía con el mismo authorization_id (docs/features/mcp.md en el
+  repo de la app).
+-->
+<script>
+  location.replace("https://comercios.oportia.com.ar/#/oauth/consent" + location.search);
+</script>
+</head>
+<body>
+<p>Abriendo Oportia… Si no pasa nada,
+<a id="seguir" href="https://comercios.oportia.com.ar/">entrá al panel del comercio</a>.</p>
+<script>
+  document.getElementById("seguir").href =
+    "https://comercios.oportia.com.ar/#/oauth/consent" + location.search;
+</script>
+</body>
+</html>
