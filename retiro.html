@@ -92,13 +92,19 @@
         // pagado es la suma.
         // Por kilo (1993), la cantidad son pasos de `gramos`: "1,5 kg de
         // Queso", no "3 × Queso", que hacía pedir tres kilos. Como la app.
+        // Con la variante que se compró ("Tarta · Grande", 5980): en el
+        // mostrador puede haber de las dos, y sin ella quien va no sabe
+        // cuál pedir. Con la base de antes no viene y queda el título solo.
         texto('producto', filas.map(function (f) {
+          var titulo = f.variante_nombre
+            ? f.oferta + ' · ' + f.variante_nombre
+            : f.oferta;
           if (f.vende_por === 'kilo' && f.gramos) {
             var kg = String(Math.round(f.cantidad * f.gramos / 10) / 100)
               .replace('.', ',');
-            return kg + ' kg de ' + f.oferta;
+            return kg + ' kg de ' + titulo;
           }
-          return f.cantidad + ' × ' + f.oferta;
+          return f.cantidad + ' × ' + titulo;
         }).join(' · '));
         var aPagar = null, pagado = 0;
         filas.forEach(function (f) {
