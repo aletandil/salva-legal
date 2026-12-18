@@ -118,7 +118,9 @@
     p.push('<div class="cuerpo">');
     p.push('<h3>' + escapar(o.titulo || '') + '</h3>');
     p.push('<p class="local">' + escapar(o.comercio || '') + (o.direccion ? ' · ' + escapar(o.direccion) : '') + '</p>');
-    p.push('<div class="precios"><span class="precio">' + escapar(precioDe(o, 'precio')) + '</span>');
+    // Con variantes, el de la más barata (6821): "desde", como la app.
+    var desde = o.con_variantes === true ? 'desde ' : '';
+    p.push('<div class="precios"><span class="precio">' + escapar(desde + precioDe(o, 'precio')) + '</span>');
     if (Number(o.precio_original) > Number(o.precio)) {
       p.push('<span class="antes">' + escapar(precioDe(o, 'precio_original')) + '</span>');
     }
