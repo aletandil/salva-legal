@@ -44,6 +44,17 @@
     return (centavos < 0 ? '-' : '') + '$ ' + numero;
   }
 
+  // Lo que queda: por kilo, en kilos (la base lo guarda en pasos, 1150):
+  // "Quedan 6" de una oferta de a 500 g eran 3 kg.
+  function quedanDe(o) {
+    var n = Number(o.quedan || 0);
+    var paso = Number(o.gramos || 0);
+    if (o.vende_por === 'kilo' && paso > 0) {
+      return 'Quedan ' + new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(n * paso / 1000) + ' kg';
+    }
+    return n === 1 ? 'Queda 1' : 'Quedan ' + n;
+  }
+
   // Por kilo (1150), el precio del kilo con "/kg", como la app.
   function precioDe(o, campo) {
     var gramos = Number(o.gramos || 0);
@@ -127,8 +138,7 @@
     p.push('</div>');
     var r = retiro(o, ahora);
     if (r) p.push('<span class="retiro">' + escapar(r) + '</span>');
-    var quedan = Number(o.quedan || 0);
-    p.push('<p class="estado">' + (agotada ? 'Agotada por ahora' : quedan === 1 ? 'Queda 1' : 'Quedan ' + quedan) + '</p>');
+    p.push('<p class="estado">' + (agotada ? 'Agotada por ahora' : escapar(quedanDe(o))) + '</p>');
     p.push('</div></a></li>');
     return p.join('');
   }
