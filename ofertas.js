@@ -44,6 +44,14 @@
     return (centavos < 0 ? '-' : '') + '$ ' + numero;
   }
 
+  // El "desde" de la ciudad: por unidad y, si no hay, por kilo con "/kg"
+  // (7420). El mismo que `desdeDe` de la función.
+  function desdeDe(fila) {
+    if (fila.precio_desde != null) return plata(fila.precio_desde);
+    if (fila.precio_desde_kilo != null) return plata(fila.precio_desde_kilo) + '/kg';
+    return null;
+  }
+
   // Lo que queda: por kilo, en kilos (la base lo guarda en pasos, 1150):
   // "Quedan 6" de una oferta de a 500 g eran 3 kg.
   function quedanDe(o) {
@@ -172,7 +180,7 @@
     }
     var n = Number(fila.total) || 0;
     var locales = fila.locales || [];
-    var desde = n > 0 && fila.precio_desde != null ? plata(fila.precio_desde) : null;
+    var desde = n > 0 ? desdeDe(fila) : null;
     // "de 2 locales": los que tienen algo en la lista, como la vista previa.
     var conOfertas = {};
     fila.ofertas.forEach(function (o) { conOfertas[o.comercio_id] = true; });
@@ -369,6 +377,7 @@
   global.SalvaOfertas = {
     escapar: escapar,
     plata: plata,
+    desdeDe: desdeDe,
     precioDe: precioDe,
     fotoDeEjemplo: fotoDeEjemplo,
     cuando: cuando,
