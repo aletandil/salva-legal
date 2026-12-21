@@ -578,7 +578,11 @@ html:not(.js) .recorrido { display: none; }
 .campo-form .opcional { font-weight: 500; color: #A9B8D0; }
 .campo-form input {
   min-height: 46px; padding: 10px 12px; border-radius: 12px; min-width: 0;
-  font: inherit; font-size: 16px; color: var(--tinta); background: #fff;
+  font: inherit; font-size: 16px; background: #fff;
+  /* La caja es blanca también en modo oscuro: con var(--tinta), que ahí
+     es clara, lo escrito no se veía. El color y el esquema van fijos, así
+     el cursor y el autocompletado del navegador también son los claros. */
+  color: #0E1A33; caret-color: #0E1A33; color-scheme: light;
   border: 1.5px solid transparent;
 }
 .campo-form input::placeholder { color: #7A879D; }
