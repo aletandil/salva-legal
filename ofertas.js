@@ -118,28 +118,20 @@
     return archivo && /^[a-z0-9_]{1,40}\.jpg$/.test(archivo) ? sitio + '/img/generica/' + archivo : null;
   }
 
-  // La foto del Storage en el tamaño en que se ve, con las transformaciones
-  // de Supabase: el logo de un local pesaba 287 KB para un círculo de 48 px.
-  // Sin `format`: el Storage da WebP o AVIF según lo que acepte el
-  // navegador. Sólo para direcciones que ya pasaron por `fotoPublica`; las
-  // de ejemplo (del sitio) salen como están. Las mismas que `achicada` y
-  // `atributosDeFoto` de la función (vista.ts).
+  // Una foto del Storage con el tamaño en que se ve (`width` y `height`),
+  // para que la página no salte cuando llega. Va la original: achicarla con
+  // las transformaciones de Supabase se cobra por imagen, y el dueño decidió
+  // no usarla (2026-12-21). Sólo para direcciones que ya pasaron por
+  // `fotoPublica`; las de ejemplo (del sitio) salen sólo con `src`. La misma
+  // que `atributosDeFoto` de la función (vista.ts).
   var PUBLICO = '/storage/v1/object/public/';
   var ANCHO_DE_TARJETA = 400, ALTO_DE_TARJETA = 250, AVATAR = 48, AVATAR_GRANDE = 76;
 
-  function achicada(url, ancho, alto) {
-    var i = url.indexOf(PUBLICO);
-    if (i < 0) return url;
-    return url.slice(0, i) + '/storage/v1/render/image/public/' + url.slice(i + PUBLICO.length) +
-      '?width=' + ancho + '&height=' + alto + '&resize=cover';
+  function atributosDeFoto(url, ancho, alto) {
+    if (url.indexOf(PUBLICO) < 0) return 'src="' + escapar(url) + '"';
+    return 'src="' + escapar(url) + '" width="' + ancho + '" height="' + alto + '"';
   }
 
-  function atributosDeFoto(url, ancho, alto) {
-    var a = achicada(url, ancho, alto);
-    if (a === url) return 'src="' + escapar(url) + '"';
-    return 'src="' + escapar(a) + '" srcset="' + escapar(a) + ' 1x, ' +
-      escapar(achicada(url, ancho * 2, alto * 2)) + ' 2x" width="' + ancho + '" height="' + alto + '"';
-  }
 
   // Una ciudad sin locales (próxima, o abierta sin ninguno todavía): falta
   // el primero, y quien tiene uno tiene adónde ir.
@@ -474,7 +466,6 @@
     desdeDe: desdeDe,
     precioDe: precioDe,
     fotoDeEjemplo: fotoDeEjemplo,
-    achicada: achicada,
     atributosDeFoto: atributosDeFoto,
     ciudadConLocales: ciudadConLocales,
     cuando: cuando,

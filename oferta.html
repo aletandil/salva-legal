@@ -292,14 +292,6 @@
           var img = document.getElementById('imagen');
           if (foto === ejemplo) mostrar('ilustrativa');
           img.alt = o.titulo;
-          // Del Storage, achicada al ancho de la página (480) y el doble,
-          // como la lista de /hoy (ofertas.js). Si la achicada falla, el
-          // `onerror` de abajo pone el rubro.
-          if (S && foto !== ejemplo) {
-            var a = S.achicada(foto, 480, 300);
-            img.srcset = a + ' 1x, ' + S.achicada(foto, 960, 600) + ' 2x';
-            foto = a;
-          }
           img.onerror = function () {
             img.hidden = true;
             document.getElementById('ilustrativa').hidden = true;

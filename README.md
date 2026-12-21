@@ -44,7 +44,7 @@ editar creyendo que era la web.
 | `404.html` | La página de "no está" |
 | `estilo.css`, `fuentes/`, `img/`, íconos | Lo compartido |
 | `tiendas.js` | La dirección de la ficha del App Store (`window.SALVA_APP_STORE`), en un solo lugar: la usan la portada y `para-comercios.html` (vía `portada.js`), `oferta.html`, `comercio.html`, `hoy.html`, `cuenta.html` y `404.html`. Lo único que la repite es el JSON-LD de `index.html`, que no puede leer JS, el `href` inicial del botón del App Store en `hoy.html` y `comercio.html`, y los de la portada, `para-comercios.html` y `equipo.html`, para quien no corre JS (el script lo pisa con el de acá) |
-| `ofertas.js`, `ofertas.css` | Lo que comparten `hoy.html` y `comercio.html`: la tarjeta de oferta, la fila de local, los links a las tiendas con sus UTM y el pedido a la base. También las fotos achicadas del Storage (`/render/image/`, 1x y 2x), la lista de ciudades para elegir y la llamada del formulario de alta. El HTML que arma `ofertas.js` es el mismo que arma el servidor (ver "Lo que cruza con el repo de la app") |
+| `ofertas.js`, `ofertas.css` | Lo que comparten `hoy.html` y `comercio.html`: la tarjeta de oferta, la fila de local, los links a las tiendas con sus UTM y el pedido a la base. También el tamaño de las fotos del Storage (`width` y `height`, originales: sin `/render/image/`, que se cobra), la lista de ciudades para elegir y la llamada del formulario de alta. El HTML que arma `ofertas.js` es el mismo que arma el servidor (ver "Lo que cruza con el repo de la app") |
 | `sitemap.xml`, `robots.txt` | Para buscadores |
 
 **Legales.** Las lee Play y las linkea la app (`lib/core/config/sitio.dart`
