@@ -18,11 +18,21 @@
   }
 }
 body { background: var(--fondo); color: var(--tinta); padding-bottom: 112px; }
-main { max-width: 960px; }
-footer { max-width: 960px; }
+/* Un solo ancho para todo: la barra, la portada, las tarjetas, "Reservá
+   con la app" y el pie. En la compu la portada iba centrada a 720 (la
+   regla de `header` de estilo.css) y la lista y el bloque de las tiendas a
+   960 desde la izquierda: tres bordes distintos en la misma pantalla. */
+main { max-width: 880px; }
+footer { max-width: 880px; }
 [hidden] { display: none !important; }
 
-.barra { max-width: 960px; margin: 0 auto; padding: 16px 0 12px; display: flex;
+/* Para quien navega con el teclado: el primer Tab salta la barra. */
+.saltar { position: absolute; left: 12px; top: -60px; z-index: 10; padding: 10px 14px; border-radius: 10px;
+          background: var(--primario); color: var(--sobre-primario); font-weight: 700; text-decoration: none; }
+.saltar:focus { top: 12px; }
+#contenido:focus { outline: none; }
+
+.barra { max-width: 880px; margin: 0 auto; padding: 16px 0 12px; display: flex;
          align-items: center; justify-content: space-between; gap: 12px; }
 .marca { display: inline-flex; align-items: center; gap: 10px; font-weight: 800;
          font-size: 20px; color: var(--tinta); text-decoration: none; }
@@ -31,17 +41,25 @@ footer { max-width: 960px; }
 /* La portada: el bloque azul con la fecha y el título. Es lo primero que
    ve quien llega desde la bio o una nota, y lo que sale en la captura. */
 .portada { position: relative; overflow: hidden; border-radius: 24px; padding: 28px 24px 26px;
+           max-width: none; margin: 0;
            color: #fff; background:
              radial-gradient(120% 140% at 100% 0%, rgba(74,163,255,.55) 0%, rgba(74,163,255,0) 55%),
              linear-gradient(140deg, #0868DB 0%, #06245E 70%); }
-.portada::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 220px; height: 220px;
+/* El círculo ámbar, en un rincón donde no hay texto: en el teléfono, un
+   cuarto chico arriba a la derecha (la píldora de la fecha va a la
+   izquierda); en la compu, a la derecha de la bajada, que tiene un ancho
+   tope. Antes iba abajo a la derecha y tapaba el final de la bajada. */
+.portada::after { content: ""; position: absolute; right: -64px; top: -64px; width: 128px; height: 128px;
                   border-radius: 50%; background: rgba(224,138,22,.22); pointer-events: none; }
+@media (min-width: 820px) {
+  .portada::after { top: auto; right: -40px; bottom: -60px; width: 220px; height: 220px; }
+}
 .portada h1 { position: relative; z-index: 1; color: #fff; font-size: clamp(28px, 7vw, 40px);
               line-height: 1.1; letter-spacing: -.02em; margin: 6px 0 10px; max-width: 18ch; }
 .portada .antetitulo { position: relative; z-index: 1; display: inline-block; margin: 0; padding: 4px 12px;
                        border-radius: 999px; background: #E08A16; color: #2B1B02; font-weight: 800; font-size: 14px; }
 .portada .resumen { position: relative; z-index: 1; margin: 0; color: rgba(255,255,255,.88);
-                    font-size: 16px; max-width: 46ch; }
+                    font-size: 16px; max-width: min(46ch, 520px); }
 .portada.local { display: flex; gap: 18px; align-items: center; }
 .portada.local .antetitulo { background: rgba(255,255,255,.16); color: #fff; }
 
@@ -90,7 +108,8 @@ footer { max-width: 960px; }
 
 .nota { font-size: 14px; color: var(--tinta-suave); max-width: 640px; }
 .otra { margin: 22px 0 0; font-weight: 700; }
-.tarjeta { background: var(--papel); border-color: var(--borde); max-width: 640px; }
+.tarjeta { background: var(--papel); border-color: var(--borde); }
+.sin-comercios { margin-top: 20px; }
 .tarjeta p:first-child { margin-top: 0; }
 .tarjeta p:last-child { margin-bottom: 0; }
 .ciudades { list-style: none; padding: 0; display: grid; gap: 10px; max-width: 480px; }
@@ -121,6 +140,11 @@ footer { max-width: 960px; }
 .boton.lleno { background: var(--primario); color: var(--sobre-primario); }
 .boton.borde { border: 1px solid var(--borde); color: var(--primario); background: var(--papel); }
 .abrir { margin-top: 14px; max-width: 320px; }
+/* En el teléfono ya está "Abrir en la app" en el pie fijo: el de este
+   bloque era el mismo botón dos veces en la misma pantalla. */
+@media (max-width: 759px) {
+  .bajar .abrir { display: none; }
+}
 
 /* En el teléfono, la acción queda a mano abajo mientras se mira la lista. */
 .pie-fijo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; gap: 10px;

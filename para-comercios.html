@@ -494,6 +494,59 @@
           <p class="nota">soporte@oportia.com.ar · WhatsApp +54&nbsp;9&nbsp;249&nbsp;467-9737</p>
         </div>
       </div>
+
+      <!-- Para quien no quiere bajar la app todavía: deja cuatro datos y le
+           escribimos. Sin JavaScript el formulario no se ve (no tendría a
+           dónde mandarse) y quedan WhatsApp y el mail de arriba. -->
+      <div class="pedir-alta" id="quiero-sumarme" data-entrada>
+        <div class="pedir-alta-texto">
+          <h3>¿Preferís que te escribamos?</h3>
+          <p>Dejanos estos datos y te escribimos por WhatsApp en el día para contarte cómo es y ayudarte a cargar el local.</p>
+        </div>
+        <form class="pedir-alta-form" novalidate>
+          <div class="campo-form">
+            <label for="alta-nombre">Nombre del local</label>
+            <input id="alta-nombre" name="nombre" type="text" autocomplete="organization" required minlength="2" maxlength="120">
+          </div>
+          <div class="campo-form">
+            <label for="alta-rubro">Rubro</label>
+            <input id="alta-rubro" name="rubro" type="text" list="alta-rubros" required minlength="2" maxlength="60" placeholder="Panadería, almacén, verdulería…">
+            <datalist id="alta-rubros">
+              <option value="Almacén"><option value="Panadería"><option value="Pastelería"><option value="Verdulería">
+              <option value="Rotisería"><option value="Carnicería"><option value="Fiambrería"><option value="Dietética">
+              <option value="Kiosco"><option value="Perfumería"><option value="Florería"><option value="Restaurante">
+            </datalist>
+          </div>
+          <div class="campo-form">
+            <label for="alta-ciudad">Ciudad</label>
+            <input id="alta-ciudad" name="ciudad" type="text" list="alta-ciudades" autocomplete="address-level2" required minlength="2" maxlength="80">
+            <datalist id="alta-ciudades"></datalist>
+          </div>
+          <div class="campo-form">
+            <label for="alta-telefono">WhatsApp</label>
+            <input id="alta-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="25" placeholder="249 467-9737">
+          </div>
+          <div class="campo-form campo-ancho">
+            <label for="alta-mail">Mail <span class="opcional">(opcional)</span></label>
+            <input id="alta-mail" name="mail" type="email" autocomplete="email" maxlength="254">
+          </div>
+          <!-- La trampa: una persona no la ve ni la alcanza con el teclado;
+               un robot que llena todo, sí. La base contesta igual. -->
+          <div class="trampa" aria-hidden="true">
+            <label for="alta-web">Página web</label>
+            <input id="alta-web" name="web" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <p class="pedir-alta-error campo-ancho" role="alert" hidden></p>
+          <div class="campo-ancho pedir-alta-acciones">
+            <button class="boton boton-claro" type="submit">Quiero sumar mi local</button>
+            <p class="nota">Usamos estos datos sólo para contactarte por Oportia (<a href="privacidad.html">privacidad</a>).</p>
+          </div>
+        </form>
+        <div class="pedir-alta-listo" role="status" tabindex="-1" hidden>
+          <p class="grande"><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>¡Listo! Te escribimos por WhatsApp en el día.</p>
+          <p>Si preferís adelantarte, <a href="https://wa.me/5492494679737?text=Hola%2C%20quiero%20sumar%20mi%20local%20a%20Oportia.">escribinos vos</a>.</p>
+        </div>
+      </div>
     </div>
   </section>
 

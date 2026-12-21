@@ -28,6 +28,9 @@
      `/hoy/tandil`, y ahí `estilo.css` sin barra sería `/hoy/estilo.css`. -->
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- La letra antes que la hoja: si llega tarde, el texto se arma con la de
+     respaldo y salta (CLS) cuando cambia. Ver el @font-face de estilo.css. -->
+<link rel="preload" href="/fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
 <link rel="stylesheet" href="/ofertas.css">
 <!-- La dirección del App Store (window.SALVA_APP_STORE) vive en tiendas.js,
@@ -85,16 +88,20 @@
 
     if (!slug) {
       // Las ciudades se leen sin cuenta (política `cities_read_public`).
-      S.leer('cities', 'select=slug,name,disponible&is_active=eq.true&order=disponible.desc,orden,name')
+      // Primero las que tienen locales (ofertas.js, `ciudadesParaElegir`),
+      // como el selector de la portada.
+      S.ciudadesParaElegir()
         .then(function (ciudades) {
           if (!ciudades.length) { aviso('error'); return; }
           poner('<header class="portada"><p class="antetitulo">Oportia</p>' +
             '<h1>Las ofertas de hoy en tu ciudad</h1>' +
             '<p class="resumen">Elegí tu ciudad y mirá lo que publicaron hoy los comercios.</p></header>' +
             '<ul class="ciudades">' + ciudades.map(function (c) {
-              return '<li><a href="/hoy/' + S.escapar(c.slug) + '">' + S.escapar(c.name) +
-                (c.disponible ? '' : ' <span class="tenue">· próximamente</span>') + '</a></li>';
-            }).join('') + '</ul>');
+              var nota = c.conLocales ? '' : c.disponible ? 'todavía sin comercios' : 'próximamente';
+              return '<li><a href="/hoy/' + S.escapar(c.slug) + '">' + S.escapar(c.nombre) +
+                (nota ? ' <span class="tenue">· ' + nota + '</span>' : '') + '</a></li>';
+            }).join('') + '</ul>' +
+            '<p class="nota">¿Tenés un comercio? <a href="/para-comercios.html#sumate">Sumalo a Oportia</a>.</p>');
         })
         .catch(function () { aviso('error'); });
       return;
@@ -104,9 +111,17 @@
     S.rpc('ofertas_de_hoy_en_la_web', { p_ciudad: slug })
       .then(function (r) {
         if (!r || !r.ciudad) { aviso('nosirve'); return; }
-        document.title = r.ciudad.disponible
-          ? 'Las ofertas de hoy en ' + r.ciudad.nombre + ' · Oportia'
+        // Como la función (`vistaDeCiudad`): sin locales, no se indexa.
+        var conLocales = S.ciudadConLocales(r);
+        document.title = conLocales
+          ? 'Ofertas de hoy en ' + r.ciudad.nombre + ' · Oportia'
           : 'Oportia en ' + r.ciudad.nombre;
+        if (!conLocales && !document.querySelector('meta[name="robots"]')) {
+          var robots = document.createElement('meta');
+          robots.name = 'robots';
+          robots.content = 'noindex';
+          document.head.appendChild(robots);
+        }
         poner(S.contenidoDeCiudad(r, location.origin, new Date(), S.fotoPublica));
       })
       .catch(function () { aviso('error'); });
@@ -114,11 +129,12 @@
 </script>
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 <div class="barra">
   <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
-  <div id="contenido">
+  <div id="contenido" tabindex="-1">
 <!-- contenido -->
     <div aria-busy="true">
       <div class="portada cargando"></div>
@@ -149,7 +165,7 @@
     <p>Es gratis. Reservás, pagás en la app con Mercado Pago y retirás con tu QR. Seguí a tus
     locales y te avisamos cuando publican.</p>
     <div class="tiendas">
-      <a class="tienda tienda-play" id="play" href="https://play.google.com/store/apps/details?id=com.oportia.salva">
+      <a class="tienda tienda-play" id="play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dhoy">
         <img src="/img/google-play-es-290.webp" srcset="/img/google-play-es-290.webp 290w, /img/google-play-es.png 646w" sizes="145px" width="646" height="250" alt="Disponible en Google Play">
       </a>
       <a class="tienda tienda-ios" id="appstore" href="https://apps.apple.com/ar/app/id6832731397">
@@ -164,7 +180,7 @@
   vencimiento; vos lo reservás, lo pagás y lo retirás.</p>
 </main>
 <div class="pie-fijo">
-  <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Bajar la app</a>
+  <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dhoy">Bajar la app</a>
   <a class="boton borde" id="abrir-fijo" hidden href="#">Abrir en la app</a>
 </div>
 <footer>Oportia · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>

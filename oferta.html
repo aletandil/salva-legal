@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Una oferta en Oportia</title>
+<!-- Sin id, esta página no es ninguna oferta: no se indexa. Con un id, el
+     Worker de Cloudflare saca este `robots` y pone el de la oferta (la
+     canónica si está a la venta, `noindex` si terminó). Si el Worker no
+     contesta, queda éste: mejor que Google guarde una página genérica. -->
+<meta name="robots" content="noindex">
 <meta name="description" content="Lo que iba a tirarse, a precio rebajado, en comercios cerca tuyo. Reservala en la app y retirala en el local.">
 <!-- Open Graph: lo que muestra WhatsApp al pegar el link.
      Éstas son las genéricas. Con el Worker de Cloudflare delante
@@ -23,6 +28,8 @@
 <meta name="theme-color" content="#06245E">
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- La letra antes que la hoja: si llega tarde, el texto salta (CLS). -->
+<link rel="preload" href="/fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
 <!-- La dirección del App Store (window.SALVA_APP_STORE) vive en tiendas.js;
      el precio, el horario de retiro y la foto de ejemplo, en ofertas.js,
@@ -83,9 +90,15 @@
            font-weight: 700; text-decoration: none; font-size: 16px; }
   .boton.lleno { background: var(--primario); color: var(--sobre-primario); }
   .boton.borde { border: 1px solid var(--borde); color: var(--primario); background: var(--papel); }
-  /* El de Play, grande: sin la app es lo único que sirve. */
-  .boton.play { padding: 18px 16px; font-size: 18px; background: var(--marino); }
-  @media (prefers-color-scheme: dark) { .boton.play { color: #04122B; } }
+  /* El de Play, grande: sin la app es lo único que sirve. Con el azul de
+     la marca y el triángulo de Play: en azul marino oscuro, al lado del
+     borde de "Abrir en la app", se leía como un botón apagado. */
+  .boton.play { display: flex; align-items: center; justify-content: center; gap: 10px;
+                padding: 18px 16px; font-size: 18px; box-shadow: 0 6px 18px rgba(8,104,219,.28); }
+  .boton.play svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+  .boton.ios { display: flex; align-items: center; justify-content: center; gap: 10px;
+               background: #000; color: #fff; border: 1px solid #A6A6A6; }
+  .boton.ios svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
   .nota { font-size: 14px; color: var(--tinta-suave); }
   .esqueleto { background: var(--alt); border-radius: 8px; height: 18px; margin: 8px 0; }
   .tarjeta { background: var(--papel); border-color: var(--borde); }
@@ -207,16 +220,17 @@
   document.addEventListener('DOMContentLoaded', function () {
     var id = new URLSearchParams(location.search).get('id') || '';
     var valido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+    var appStore = window.SALVA_APP_STORE || '';
     document.getElementById('bajar').href = play(valido ? id : '');
+    if (appStore) document.getElementById('appstore').href = appStore;
+    else document.getElementById('appstore').hidden = true;
     if (IOS) {
-      var appStore = window.SALVA_APP_STORE || '';
-      // Sin la dirección (tiendas.js no cargó), mejor sin botón que uno que
-      // mande a Play desde un iPhone.
+      // En el iPhone, el App Store primero; Play queda abajo por si se abre
+      // desde un iPad para mandárselo a otro. Sin la dirección (tiendas.js
+      // no cargó), sólo Play.
       if (appStore) {
-        document.getElementById('bajar').href = appStore;
-        texto('bajar', 'Bajala del App Store');
-      } else {
-        document.getElementById('bajar').hidden = true;
+        var botones = document.getElementById('bajar').parentNode;
+        botones.insertBefore(document.getElementById('appstore'), document.getElementById('bajar'));
       }
       texto('abrir', 'Ya tengo la app: abrir');
     }
@@ -278,6 +292,14 @@
           var img = document.getElementById('imagen');
           if (foto === ejemplo) mostrar('ilustrativa');
           img.alt = o.titulo;
+          // Del Storage, achicada al ancho de la página (480) y el doble,
+          // como la lista de /hoy (ofertas.js). Si la achicada falla, el
+          // `onerror` de abajo pone el rubro.
+          if (S && foto !== ejemplo) {
+            var a = S.achicada(foto, 480, 300);
+            img.srcset = a + ' 1x, ' + S.achicada(foto, 960, 600) + ' 2x';
+            foto = a;
+          }
           img.onerror = function () {
             img.hidden = true;
             document.getElementById('ilustrativa').hidden = true;
@@ -366,7 +388,8 @@
   </noscript>
 
   <div class="botones">
-    <a class="boton lleno play" id="bajar" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Descargar en Google Play</a>
+    <a class="boton lleno play" id="bajar" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Doferta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 2.2c-.3.3-.5.8-.5 1.4v16.8c0 .6.2 1.1.5 1.4l9.3-9.8-9.3-9.8zm10.6 8.4l2.7-2.8L6.3 1.2c-.4-.2-.8-.3-1.1-.2l10 9.6zm0 2.8l-10 9.6c.3.1.7 0 1.1-.2l11.6-6.6-2.7-2.8zm5.8-3L18.6 9l-3 3 3 3 2.4-1.4c.9-.5.9-1.9 0-2.4z"/></svg>Descargar en Google Play</a>
+    <a class="boton ios" id="appstore" href="https://apps.apple.com/ar/app/id6832731397"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm5 14.2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Descargalo en el App Store</a>
     <a class="boton borde" id="abrir" hidden href="#">Abrir en la app</a>
   </div>
   <p class="nota"><strong>Oportia</strong> es lo que iba a tirarse, a precio

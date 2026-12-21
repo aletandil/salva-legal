@@ -10,6 +10,21 @@
   font-display: swap;
   src: url(fuentes/plus-jakarta-sans-latin.woff2) format("woff2");
 }
+/* Mientras llega la de la marca, una del sistema con sus medidas: Arial
+   agrandada al ancho de Plus Jakarta Sans (104 %, medido sobre un párrafo
+   del sitio) y con su alto de renglón. Sin esto, el cambio de letra movía
+   todo el texto de lugar al llegar la fuente (CLS 0,244 en
+   eliminar-cuenta.html con 4G lenta). Las cuentas: ascent 1038/1000 y
+   descent 222/1000 de Plus Jakarta Sans, divididos por el 1,0416. Donde no
+   hay Arial (Android), cae a la del sistema como antes. */
+@font-face {
+  font-family: "Plus Jakarta Sans respaldo";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 104.16%;
+  ascent-override: 99.65%;
+  descent-override: 21.31%;
+  line-gap-override: 0%;
+}
 :root {
   color-scheme: light dark;
   /* Los colores de la app (Azul Oportia, 2026-10-28). Los nombres quedan como
@@ -40,7 +55,7 @@ body {
   padding: 0 16px 64px;
   background: var(--fondo);
   color: var(--tinta);
-  font: 16px/1.65 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.65 "Plus Jakarta Sans", "Plus Jakarta Sans respaldo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 main { max-width: 720px; margin: 0 auto; }
 header { max-width: 720px; margin: 0 auto; padding: 32px 0 8px; }

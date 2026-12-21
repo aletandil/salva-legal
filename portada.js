@@ -53,6 +53,180 @@
       });
   })();
 
+  // ofertas.js (la lista de ciudades y el formulario de alta) y la lista
+  // de ciudades se piden un rato después de cargar la página, o antes si
+  // alguien toca el selector o el formulario. Pedidos enseguida, Lighthouse
+  // los contaba como parte de lo que tarda en verse el título del hero (que
+  // entra animado y termina después de que salen) y lo daba 0,7 s más
+  // tarde, aunque en el teléfono no cambiaba nada. Una sola vez para los dos.
+  var ofertas = null;
+  var pedir = null;
+  function conOfertas(hacer) {
+    if (!ofertas) {
+      ofertas = new Promise(function (listo) {
+        pedir = function () {
+          if (!pedir) return;
+          pedir = null;
+          var s = document.createElement('script');
+          s.src = 'ofertas.js';
+          s.onload = function () { listo(window.SalvaOfertas || null); };
+          s.onerror = function () { listo(null); };
+          document.head.appendChild(s);
+        };
+        var despues = function () { setTimeout(function () { if (pedir) pedir(); }, 1500); };
+        if (document.readyState === 'complete') despues();
+        else window.addEventListener('load', despues);
+        ['elegir-ciudad', 'quiero-sumarme'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          ['pointerdown', 'focusin'].forEach(function (ev) {
+            el.addEventListener(ev, function () { if (pedir) pedir(); }, { once: true });
+          });
+        });
+      });
+    }
+    ofertas.then(hacer);
+  }
+
+  // ----- ¿En qué ciudad estás? -----
+  // Las ciudades salen de la base (ofertas.js, `ciudadesParaElegir`): las
+  // que tienen locales primero y, en otro grupo, las que todavía no. Nada
+  // escrito acá: la ciudad nueva aparece sola el día que se abre. Si la
+  // lista no llega, queda el link a /hoy, que la arma ella misma.
+  conOfertas(function (S) {
+    var form = document.getElementById('elegir-ciudad');
+    if (!form) return;
+    var fila = form.querySelector('.elegir-fila');
+    var select = form.querySelector('select');
+    var sinCiudades = function () { fila.classList.add('sin-ciudades'); };
+    if (!S || !S.ciudadesParaElegir) return sinCiudades();
+    S.ciudadesParaElegir().then(function (ciudades) {
+      if (!ciudades.length) return sinCiudades();
+      select.options[0].textContent = 'Elegí tu ciudad';
+      var grupos = [
+        { etiqueta: 'Con comercios', lista: ciudades.filter(function (c) { return c.conLocales; }) },
+        { etiqueta: 'Todavía sin comercios', lista: ciudades.filter(function (c) { return !c.conLocales; }) }
+      ];
+      grupos.forEach(function (g) {
+        if (!g.lista.length) return;
+        var og = document.createElement('optgroup');
+        og.label = g.etiqueta;
+        g.lista.forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c.slug;
+          o.textContent = c.nombre;
+          og.appendChild(o);
+        });
+        select.appendChild(og);
+      });
+      // Con una sola que tiene locales, ya elegida: es casi seguro la de
+      // quien llegó.
+      if (grupos[0].lista.length === 1) select.value = grupos[0].lista[0].slug;
+    }).catch(sinCiudades);
+    // A la dirección linda (`/hoy/<slug>`), no a `hoy?ciudad=`: es la que se
+    // comparte y la que Google tiene como la de la página.
+    form.addEventListener('submit', function (e) {
+      if (!/^[a-z0-9-]{1,60}$/.test(select.value)) return;
+      e.preventDefault();
+      location.href = '/hoy/' + select.value;
+    });
+  });
+
+  // ----- «Quiero sumar mi local» (para-comercios.html) -----
+  // Sin JavaScript no se ve (el CSS lo muestra con `.js`): no habría cómo
+  // mandarlo, y quedan el WhatsApp y el mail de la sección. Cada no de la
+  // base tiene su texto, junto al campo que hay que corregir.
+  (function () {
+    var caja = document.getElementById('quiero-sumarme');
+    if (!caja) return;
+    var form = caja.querySelector('form');
+    var error = caja.querySelector('.pedir-alta-error');
+    var listo = caja.querySelector('.pedir-alta-listo');
+    var boton = form.querySelector('button[type="submit"]');
+
+    // Las ciudades de Oportia como sugerencia; se puede escribir cualquiera.
+    conOfertas(function (S) {
+      if (!S || !S.ciudadesParaElegir) return;
+      S.ciudadesParaElegir().then(function (ciudades) {
+        var lista = document.getElementById('alta-ciudades');
+        ciudades.forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c.nombre;
+          lista.appendChild(o);
+        });
+      }, function () {});
+    });
+
+    var WHATSAPP = 'https://wa.me/5492494679737?text=Hola%2C%20quiero%20sumar%20mi%20local%20a%20Oportia.';
+    var textos = {
+      nombre_invalido: ['nombre', 'Escribí el nombre del local.'],
+      rubro_invalido: ['rubro', 'Contanos qué vende tu local: panadería, almacén…'],
+      ciudad_invalida: ['ciudad', 'Escribí la ciudad del local.'],
+      telefono_invalido: ['telefono', 'Revisá el WhatsApp: con característica, sin el 0 ni el 15. Por ejemplo, 249 467-9737.'],
+      mail_invalido: ['mail', 'Revisá el mail, o dejalo vacío: es opcional.'],
+      demasiados_pedidos: [null, 'Llegaron muchos pedidos en un rato. Probá de nuevo en una hora, o escribinos por WhatsApp.'],
+      sin_conexion: [null, 'No pudimos mandarlo: revisá la conexión y probá de nuevo.']
+    };
+
+    function marcar(campo, texto) {
+      form.querySelectorAll('[aria-invalid]').forEach(function (el) {
+        el.removeAttribute('aria-invalid');
+        el.removeAttribute('aria-describedby');
+      });
+      if (!texto) { error.hidden = true; return; }
+      error.id = 'alta-error';
+      error.innerHTML = texto +
+        ' <a href="' + WHATSAPP + '">Escribinos por WhatsApp</a>.';
+      error.hidden = false;
+      var el = campo && form.elements[campo];
+      if (el) {
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', 'alta-error');
+        el.focus();
+      }
+    }
+
+    // Lo mismo que mira la base, para no hacer un viaje por algo obvio. La
+    // regla de verdad es la de la base: si acá pasa y allá no, se dice
+    // con su clave.
+    function revisar(d) {
+      if (d.nombre.length < 2) return 'nombre_invalido';
+      if (d.rubro.length < 2) return 'rubro_invalido';
+      if (d.ciudad.length < 2) return 'ciudad_invalida';
+      if (!/^\+?[0-9]{8,15}$/.test(d.telefono.replace(/[\s().-]/g, ''))) return 'telefono_invalido';
+      if (d.mail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.mail)) return 'mail_invalido';
+      return null;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (boton.disabled) return;
+      var v = function (n) { return (form.elements[n].value || '').trim(); };
+      var d = {
+        nombre: v('nombre'), rubro: v('rubro'), ciudad: v('ciudad'),
+        telefono: v('telefono'), mail: v('mail'), trampa: v('web')
+      };
+      var mal = revisar(d);
+      if (mal) { marcar(textos[mal][0], textos[mal][1]); return; }
+      marcar(null, null);
+      boton.disabled = true;
+      boton.textContent = 'Mandando…';
+      new Promise(function (ya) { conOfertas(ya); if (pedir) pedir(); }).then(function (S) {
+        return S && S.quieroSumarMiLocal ? S.quieroSumarMiLocal(d) : Promise.reject('sin_conexion');
+      }).then(function () {
+        form.hidden = true;
+        listo.hidden = false;
+        listo.focus();
+      }, function (clave) {
+        var t = textos[clave] || [null, 'Algo salió mal y no se mandó. Probá de nuevo, o escribinos por WhatsApp.'];
+        marcar(t[0], t[1]);
+      }).then(function () {
+        boton.disabled = false;
+        boton.textContent = 'Quiero sumar mi local';
+      });
+    });
+  })();
+
   // ----- Los QR de las pantallitas -----
   // Un QR de mentira pero con cara de QR: los tres cuadrados de las esquinas,
   // las líneas de sincronía y el resto salpicado a partir del código, así

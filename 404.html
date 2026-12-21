@@ -27,6 +27,8 @@
   .perdida .boton-suave:hover { filter: none; background: var(--papel-alt); box-shadow: inset 0 0 0 1px var(--borde); }
   .cabecera .boton { margin-left: auto; }
   .perdida .ayuda { margin: 28px 0 0; color: var(--tinta-tenue); font-size: 15px; }
+  .perdida .tiendas { justify-content: center; margin-top: 22px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -40,6 +42,7 @@
     <linearGradient id="g-hoja" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#18D0F5"/><stop offset="1" stop-color="#6AEEF8"/></linearGradient>
     <clipPath id="c-forma"><path d="M7,46 C22,46 38,54 49.6,65.4 Q53,69.4 56.4,65.4 C68.5,55 81,46 96,45 C97.6,45 98.2,46.6 97.9,48.4 C96,76 76,97 51,97 C26,97 6.5,77 5.4,49 C5.3,47.2 5.9,46 7,46 Z"/></clipPath>
   </defs>
+  <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></symbol>
   <symbol id="simbolo" viewBox="0 0 100 100">
     <g stroke="url(#g-rayo)" stroke-width="8" stroke-linecap="round" fill="none"><path d="M50,7.5 V17"/><path d="M28.5,18.5 L34.5,24.5"/><path d="M71.5,18.5 L65.5,24.5"/></g>
     <rect x="36" y="29" width="28" height="28" rx="6.5" fill="url(#g-rombo)" transform="rotate(45 50 43)"/>
@@ -80,9 +83,21 @@
     <p class="sobretitulo">Error 404</p>
     <h1>Esta página no está</h1>
     <p class="bajada">Puede que el link haya llegado cortado, o que lo que buscabas ya no exista: las ofertas duran unas horas y después se van. Lo de hoy está en la app.</p>
+    <!-- "Ver las ofertas" llevaba a Play: quien buscaba una oferta terminaba
+         en una tienda. Ahora va a las de hoy, que se ven sin bajar nada; las
+         tiendas quedan abajo, con su origen en el referrer (`404`). -->
     <div class="acciones">
-      <a class="boton" href="/">Ir al inicio</a>
-      <a class="boton boton-suave" id="ver-en-la-app" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Ver las ofertas en la app</a>
+      <a class="boton" href="/hoy">Ver las ofertas de hoy</a>
+      <a class="boton boton-suave" href="/">Ir al inicio</a>
+    </div>
+    <div class="tiendas">
+      <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3D404">
+        <img src="/img/google-play-es-290.webp" srcset="/img/google-play-es-290.webp 290w, /img/google-play-es.png 646w" sizes="145px" width="646" height="250" alt="Disponible en Google Play">
+      </a>
+      <a class="tienda tienda-ios" id="app-store" href="https://apps.apple.com/ar/app/id6832731397">
+        <svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg>
+        <span><small>Descargalo en</small><b>App Store</b></span>
+      </a>
     </div>
     <p class="ayuda">¿Te mandaron este link y no anda? Escribinos a <a href="mailto:soporte@oportia.com.ar">soporte@oportia.com.ar</a>.</p>
   </div>
@@ -91,13 +106,11 @@
      dirección del App Store vive en tiendas.js. -->
 <script src="/tiendas.js"></script>
 <script>
-  // En iPhone y iPad, a la ficha del App Store en vez de a Play.
+  // La ficha del App Store de tiendas.js; sin ella, sin botón.
   (function () {
-    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-              (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (ios && window.SALVA_APP_STORE) {
-      document.getElementById('ver-en-la-app').href = window.SALVA_APP_STORE;
-    }
+    var a = document.getElementById('app-store');
+    if (window.SALVA_APP_STORE) a.href = window.SALVA_APP_STORE;
+    else a.hidden = true;
   })();
 </script>
 </body>

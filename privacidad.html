@@ -25,6 +25,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- La letra antes que la hoja: si llegaba tarde, el texto se armaba con
+     la del sistema y saltaba al cambiar (CLS 0,244 en eliminar-cuenta).
+     Ver también el @font-face de respaldo de estilo.css. -->
+<link rel="preload" href="fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>

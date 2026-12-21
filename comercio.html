@@ -17,6 +17,8 @@
 <meta name="theme-color" content="#06245E">
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- La letra antes que la hoja: si llega tarde, el texto salta (CLS). -->
+<link rel="preload" href="/fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css">
 <link rel="stylesheet" href="/ofertas.css">
 <!-- La dirección del App Store (window.SALVA_APP_STORE) vive en tiendas.js,
@@ -78,7 +80,9 @@
     S.rpc('comercio_en_la_web', { p_id: id })
       .then(function (r) {
         if (!r || !r.local) { aviso('nosirve'); return; }
-        document.title = r.local.nombre + ' está en Oportia';
+        // Como la función (`vistaDeLocal`): el local, qué es, dónde, y la marca.
+        var entre = [r.local.rubro, r.ciudad && r.ciudad.nombre].filter(Boolean).join(', ');
+        document.title = r.local.nombre + (entre ? ' (' + entre + ')' : '') + ' · Ofertas en Oportia';
         contenido.innerHTML = S.contenidoDelLocal(r, location.origin, new Date(), S.fotoPublica);
       })
       // La base sin la 1880, o sin conexión: lo de siempre, que el local
@@ -88,11 +92,12 @@
 </script>
 </head>
 <body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
 <div class="barra">
   <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
-  <div id="contenido">
+  <div id="contenido" tabindex="-1">
 <!-- contenido -->
     <div aria-busy="true">
       <div class="portada cargando"></div>
@@ -122,7 +127,7 @@
     <p>Es gratis. Te avisamos cuando publica, reservás, pagás en la app con Mercado Pago y
     retirás con tu QR.</p>
     <div class="tiendas">
-      <a class="tienda tienda-play" id="play" href="https://play.google.com/store/apps/details?id=com.oportia.salva">
+      <a class="tienda tienda-play" id="play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dcomercio">
         <img src="/img/google-play-es-290.webp" srcset="/img/google-play-es-290.webp 290w, /img/google-play-es.png 646w" sizes="145px" width="646" height="250" alt="Disponible en Google Play">
       </a>
       <a class="tienda tienda-ios" id="appstore" href="https://apps.apple.com/ar/app/id6832731397">
@@ -134,7 +139,7 @@
   </section>
 </main>
 <div class="pie-fijo">
-  <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva">Bajar la app</a>
+  <a class="boton lleno" id="bajar-fijo" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dcomercio">Bajar la app</a>
   <a class="boton borde" id="abrir-fijo" hidden href="#">Abrir en la app</a>
 </div>
 <footer>Oportia · <a href="/">Inicio</a> · <a href="/para-comercios.html">Para comercios</a> · <a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos</a></footer>

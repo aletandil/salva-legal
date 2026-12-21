@@ -38,13 +38,13 @@ editar creyendo que era la web.
 
 | Archivo | Qué es |
 |---|---|
-| `index.html`, `portada.css`, `portada.js` | La portada |
-| `para-comercios.html` | Todo para comercios: la promo, publicar, entregar, cobrar. Usa `portada.css` y `portada.js`. Se llama así y no `comercios.html` para no confundirse con `comercio.html` (la de un local) |
+| `index.html`, `portada.css`, `portada.js` | La portada. El selector «¿En qué ciudad estás?» lleva a `/hoy/<ciudad>` con las ciudades de la base (las que tienen locales primero); `portada.js` pide `ofertas.js` un rato después de cargar, o al tocar el selector, para no demorar el hero |
+| `para-comercios.html` | Todo para comercios: la promo, publicar, entregar, cobrar. Usa `portada.css` y `portada.js`. En `#sumate`, el formulario corto «Quiero sumar mi local» (nombre, rubro, ciudad, WhatsApp y mail opcional), que llama a `quiero_sumar_mi_local` (7550 en la app) y le abre una alerta al admin. Se llama así y no `comercios.html` para no confundirse con `comercio.html` (la de un local) |
 | `img/app/captura-*.webp` | Capturas de la app, de sus tests de capturas (`test/widget/capturas_del_sitio_test.dart`, con `--dart-define=CAPTURAS=<carpeta>`; salen en PNG a 786 de ancho y se pasan a webp con `cwebp`, la de 393 con `-resize 393 852`), con datos de ejemplo: una perfumería, una florería y un almacén, para que no parezca sólo comida. Cada una en claro y oscuro, a 786 y 393 de ancho |
 | `404.html` | La página de "no está" |
 | `estilo.css`, `fuentes/`, `img/`, íconos | Lo compartido |
 | `tiendas.js` | La dirección de la ficha del App Store (`window.SALVA_APP_STORE`), en un solo lugar: la usan la portada y `para-comercios.html` (vía `portada.js`), `oferta.html`, `comercio.html`, `hoy.html`, `cuenta.html` y `404.html`. Lo único que la repite es el JSON-LD de `index.html`, que no puede leer JS, el `href` inicial del botón del App Store en `hoy.html` y `comercio.html`, y los de la portada, `para-comercios.html` y `equipo.html`, para quien no corre JS (el script lo pisa con el de acá) |
-| `ofertas.js`, `ofertas.css` | Lo que comparten `hoy.html` y `comercio.html`: la tarjeta de oferta, la fila de local, los links a las tiendas con sus UTM y el pedido a la base. El HTML que arma `ofertas.js` es el mismo que arma el servidor (ver "Lo que cruza con el repo de la app") |
+| `ofertas.js`, `ofertas.css` | Lo que comparten `hoy.html` y `comercio.html`: la tarjeta de oferta, la fila de local, los links a las tiendas con sus UTM y el pedido a la base. También las fotos achicadas del Storage (`/render/image/`, 1x y 2x), la lista de ciudades para elegir y la llamada del formulario de alta. El HTML que arma `ofertas.js` es el mismo que arma el servidor (ver "Lo que cruza con el repo de la app") |
 | `sitemap.xml`, `robots.txt` | Para buscadores |
 
 **Legales.** Las lee Play y las linkea la app (`lib/core/config/sitio.dart`
@@ -123,7 +123,13 @@ leen de la base de producción.
   Las rutas de estas páginas van con `/` adelante (`/estilo.css`): la misma
   página se sirve como `/hoy/tandil`.
 - **`sitemap.xml`** tiene las páginas fijas; el Worker le suma al servirlo
-  cada ciudad (`/hoy/<slug>`) y cada local, desde la base.
+  cada ciudad (`/hoy/<slug>`) y cada local, desde la base. Una ciudad sin
+  locales (próxima, o abierta pero vacía) no entra y sale con `noindex`
+  (7551 en la app).
+- **El formulario de `para-comercios.html`** llama a
+  `quiero_sumar_mi_local` (7550 en la app). Sus claves de error
+  (`telefono_invalido`, `demasiados_pedidos`…) las traduce `portada.js`;
+  si la función cambia de parámetros, cambia acá.
 - `.well-known/assetlinks.json` y `.well-known/apple-app-site-association`
   (sin extensión) tienen que coincidir con la app: el paquete
   `com.oportia.salva`, la huella de la firma de Play y el appID

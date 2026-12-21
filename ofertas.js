@@ -118,6 +118,42 @@
     return archivo && /^[a-z0-9_]{1,40}\.jpg$/.test(archivo) ? sitio + '/img/generica/' + archivo : null;
   }
 
+  // La foto del Storage en el tamaño en que se ve, con las transformaciones
+  // de Supabase: el logo de un local pesaba 287 KB para un círculo de 48 px.
+  // Sin `format`: el Storage da WebP o AVIF según lo que acepte el
+  // navegador. Sólo para direcciones que ya pasaron por `fotoPublica`; las
+  // de ejemplo (del sitio) salen como están. Las mismas que `achicada` y
+  // `atributosDeFoto` de la función (vista.ts).
+  var PUBLICO = '/storage/v1/object/public/';
+  var ANCHO_DE_TARJETA = 400, ALTO_DE_TARJETA = 250, AVATAR = 48, AVATAR_GRANDE = 76;
+
+  function achicada(url, ancho, alto) {
+    var i = url.indexOf(PUBLICO);
+    if (i < 0) return url;
+    return url.slice(0, i) + '/storage/v1/render/image/public/' + url.slice(i + PUBLICO.length) +
+      '?width=' + ancho + '&height=' + alto + '&resize=cover';
+  }
+
+  function atributosDeFoto(url, ancho, alto) {
+    var a = achicada(url, ancho, alto);
+    if (a === url) return 'src="' + escapar(url) + '"';
+    return 'src="' + escapar(a) + '" srcset="' + escapar(a) + ' 1x, ' +
+      escapar(achicada(url, ancho * 2, alto * 2)) + ' 2x" width="' + ancho + '" height="' + alto + '"';
+  }
+
+  // Una ciudad sin locales (próxima, o abierta sin ninguno todavía): falta
+  // el primero, y quien tiene uno tiene adónde ir.
+  function ciudadConLocales(fila) {
+    if (!fila.ciudad.disponible) return false;
+    return fila.locales === undefined || fila.locales.length > 0;
+  }
+
+  function sinComercios(ciudad) {
+    return '<div class="tarjeta vacia sin-comercios"><p><strong>Todavía no hay comercios en ' + escapar(ciudad) +
+      '.</strong></p><p>¿Tenés uno? <a href="/para-comercios.html#sumate">Sumalo a Oportia</a>: publicás lo que tiene ' +
+      'vencimiento y lo vendés en vez de perderlo.</p></div>';
+  }
+
   function tarjetaDeOferta(o, sitio, ahora, fotoPublica) {
     var agotada = o.agotada === true;
     var ejemplo = fotoDeEjemplo(sitio, o.foto_ilustrativa);
@@ -129,7 +165,7 @@
     p.push('<a href="/oferta.html?id=' + escapar(o.id || '') + '">');
     p.push('<div class="foto">');
     p.push(foto
-      ? '<img src="' + escapar(foto) + '" alt="" loading="lazy">'
+      ? '<img ' + atributosDeFoto(foto, ANCHO_DE_TARJETA, ALTO_DE_TARJETA) + ' alt="" loading="lazy">'
       : '<div class="rubro">' + escapar(o.rubro || 'Oportia') + '</div>');
     if (foto && foto === ejemplo) p.push('<span class="ilustrativa">Foto ilustrativa</span>');
     if ((o.descuento || 0) > 0 && !agotada) p.push('<span class="descuento">\u2212' + o.descuento + '%</span>');
@@ -153,7 +189,7 @@
 
   function filaDeLocal(l, fotoPublica) {
     var avatar = l.foto && fotoPublica(l.foto)
-      ? '<img class="avatar" src="' + escapar(l.foto) + '" alt="" loading="lazy">'
+      ? '<img class="avatar" ' + atributosDeFoto(l.foto, AVATAR, AVATAR) + ' alt="" loading="lazy">'
       : '<span class="avatar" aria-hidden="true">' + escapar(inicial(l.nombre)) + '</span>';
     var detalle = [l.rubro, l.direccion].filter(Boolean).join(' · ');
     return '<li><a href="/comercio.html?id=' + escapar(l.id) + '">' + avatar +
@@ -175,12 +211,23 @@
         '<h1>Oportia está por llegar a ' + escapar(c.nombre) + '</h1>' +
         '<p class="resumen">Anotate en la app y te avisamos el día que abre. Cuantos más se ' +
         'anoten, antes llegamos.</p></header>',
+        sinComercios(c.nombre),
         '</div>');
       return html.join('\n');
     }
     var n = Number(fila.total) || 0;
     var locales = fila.locales || [];
     var desde = n > 0 ? desdeDe(fila) : null;
+    if (!ciudadConLocales(fila)) {
+      html.push(
+        '<header class="portada"><p class="antetitulo">' + escapar(hoy) + '</p>' +
+        '<h1>Las ofertas de hoy en ' + escapar(c.nombre) + '</h1>' +
+        '<p class="resumen">Los comercios publican lo que tiene vencimiento, casi siempre cerca del ' +
+        'cierre.</p></header>',
+        sinComercios(c.nombre),
+        '</div>');
+      return html.join('\n');
+    }
     // "de 2 locales": los que tienen algo en la lista, como la vista previa.
     var conOfertas = {};
     fila.ofertas.forEach(function (o) { conOfertas[o.comercio_id] = true; });
@@ -221,7 +268,7 @@
   function contenidoDelLocal(fila, sitio, ahora, fotoPublica) {
     var l = fila.local;
     var avatar = l.foto && fotoPublica(l.foto)
-      ? '<img class="avatar grande" src="' + escapar(l.foto) + '" alt="">'
+      ? '<img class="avatar grande" ' + atributosDeFoto(l.foto, AVATAR_GRANDE, AVATAR_GRANDE) + ' alt="">'
       : '<span class="avatar grande" aria-hidden="true">' + escapar(inicial(l.nombre)) + '</span>';
     var disponibles = fila.ofertas.filter(function (o) { return !o.agotada; }).length;
     var html = ['<div class="servido" data-local="' + escapar(l.id) + '">'];
@@ -367,6 +414,53 @@
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
   }
 
+  // Las ciudades para elegir (el selector de la portada y `/hoy`): primero
+  // las que tienen algún local, después las abiertas sin locales y al final
+  // las próximas, cada grupo en el orden del admin. Son dos lecturas que ya
+  // se hacen sin cuenta —las ciudades (`cities_read_public`) y los locales
+  // activos, que el mapa de la app muestra a cualquiera—: una función nueva
+  // abierta a anon para esto sería una más en la lista sin necesidad. Si la
+  // de los locales falla, salen igual, en el orden del admin.
+  function ciudadesParaElegir() {
+    return Promise.all([
+      leer('cities', 'select=id,slug,name,disponible&is_active=eq.true&order=orden,name'),
+      leer('merchants', 'select=city_id&is_active=eq.true').catch(function () { return []; })
+    ]).then(function (r) {
+      var conLocal = {};
+      r[1].forEach(function (m) { conLocal[m.city_id] = true; });
+      var grupo = function (c) { return c.conLocales ? 0 : c.disponible ? 1 : 2; };
+      return r[0].map(function (c, i) {
+        return {
+          slug: c.slug, nombre: c.name, disponible: !!c.disponible,
+          conLocales: !!c.disponible && !!conLocal[c.id], orden: i
+        };
+      }).sort(function (a, b) { return grupo(a) - grupo(b) || a.orden - b.orden; });
+    });
+  }
+
+  // "Quiero sumar mi local" (para-comercios.html, 7550 en la app). A
+  // diferencia de `rpc`, cuando la base dice que no devuelve su clave
+  // (`telefono_invalido`, `demasiados_pedidos`…) para poder decir qué
+  // corregir; sin clave, el código HTTP o 'sin_conexion'.
+  function quieroSumarMiLocal(d) {
+    return fetch(API.url + '/rest/v1/rpc/quiero_sumar_mi_local', {
+      method: 'POST',
+      headers: {
+        'apikey': API.clave, 'Authorization': 'Bearer ' + API.clave, 'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        p_nombre: d.nombre, p_rubro: d.rubro, p_ciudad: d.ciudad,
+        p_telefono: d.telefono, p_mail: d.mail || null, p_trampa: d.trampa || null
+      })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (b) {
+        if (r.ok) return b;
+        return Promise.reject((b && typeof b.message === 'string' && /^[a-z_]+$/.test(b.message))
+          ? b.message : r.status);
+      });
+    }, function () { return Promise.reject('sin_conexion'); });
+  }
+
   // Sólo fotos de nuestro Storage: una `img` con cualquier dirección es un
   // rastreador servido desde acá.
   function fotoPublica(url) {
@@ -380,6 +474,9 @@
     desdeDe: desdeDe,
     precioDe: precioDe,
     fotoDeEjemplo: fotoDeEjemplo,
+    achicada: achicada,
+    atributosDeFoto: atributosDeFoto,
+    ciudadConLocales: ciudadConLocales,
     cuando: cuando,
     retiro: retiro,
     tarjetaDeOferta: tarjetaDeOferta,
@@ -392,6 +489,8 @@
     abrirLaApp: abrirLaApp,
     rpc: rpc,
     leer: leer,
+    ciudadesParaElegir: ciudadesParaElegir,
+    quieroSumarMiLocal: quieroSumarMiLocal,
     fotoPublica: fotoPublica,
     IOS: !!global.navigator && (/iPhone|iPad|iPod/i.test(global.navigator.userAgent) ||
       (/Macintosh/i.test(global.navigator.userAgent) && global.navigator.maxTouchPoints > 1)),

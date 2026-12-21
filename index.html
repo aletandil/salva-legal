@@ -212,7 +212,19 @@
             <span><small>Descargalo en</small><b>App Store</b></span>
           </a>
         </div>
-        <ul class="beneficios" data-entrada style="--i:5">
+        <!-- Las ofertas de hoy se ven sin bajar nada: era lo único de la
+             portada que no llevaba a ningún lado sin instalar. El selector
+             lo arma portada.js con las ciudades de la base, las que tienen
+             locales primero; sin JavaScript queda el link a la lista. -->
+        <form class="elegir-ciudad" id="elegir-ciudad" action="/hoy" method="get" data-entrada style="--i:5">
+          <div class="elegir-fila">
+            <label for="ciudad">¿En qué ciudad estás?</label>
+            <select id="ciudad" name="ciudad" required><option value="">Buscando ciudades…</option></select>
+            <button class="boton" type="submit">Ver ofertas</button>
+          </div>
+          <a class="ver-hoy" href="/hoy">Mirá las ofertas de hoy<svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a>
+        </form>
+        <ul class="beneficios" data-entrada style="--i:6">
           <li><svg class="icono" aria-hidden="true"><use href="#i-ojo"/></svg>Mirás sin crear cuenta</li>
           <li><svg class="icono" aria-hidden="true"><use href="#i-billetera"/></svg>Pagás con Mercado Pago</li>
           <li><svg class="icono" aria-hidden="true"><use href="#i-qr"/></svg>Retirás con tu QR</li>
@@ -358,7 +370,7 @@
           <div class="marco">
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="img/app/captura-oferta-oscuro-393.webp 393w, img/app/captura-oferta-oscuro.webp 786w" sizes="(max-width: 600px) 70vw, 272px">
-            <img src="img/app/captura-oferta-claro.webp" srcset="img/app/captura-oferta-claro-393.webp 393w, img/app/captura-oferta-claro.webp 786w" sizes="(max-width: 600px) 70vw, 272px" width="786" height="1704" loading="lazy" decoding="async" alt="La oferta en la app: una paleta de sombras de una perfumería, próxima a vencer, a $ 5.400 en vez de $ 12.000, con el horario de retiro, cuántas quedan y el botón Reservar.">
+            <img src="img/app/captura-oferta-claro.webp" srcset="img/app/captura-oferta-claro-393.webp 393w, img/app/captura-oferta-claro.webp 786w" sizes="(max-width: 600px) 70vw, 272px" width="786" height="1704" loading="lazy" decoding="async" alt="La oferta en la app: porciones de torta de chocolate de una pastelería, próximas a vencer, a $ 5.400 en vez de $ 12.000, con el horario de retiro, cuántas quedan y el botón Reservar.">
           </picture>
           </div>
           <p class="pie-captura"><strong>La oferta</strong>Cuánto ahorrás, hasta qué hora lo pasás a buscar y cuántas quedan.</p>
@@ -589,127 +601,20 @@
           <p class="promo-etiqueta">Promo de lanzamiento</p>
           <h3>Tus primeros 2 meses, lo que vendés es todo tuyo</h3>
           <p>Desde que aprobamos tu local, Oportia no te cobra comisión en ninguna venta. Después, una comisión por cada venta, sin costo fijo.</p>
+          <!-- Tres cosas y la puerta: el detalle (un día con Oportia, las
+               herramientas, las condiciones, el alta) está en
+               para-comercios.html. Repetido acá, la portada medía 16.000 px
+               en el teléfono y quien compra tenía que pasar todo eso. -->
+          <ul class="tildes">
+            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Publicás desde tu teléfono en un minuto: lo que te sobró o tenés que rotar.</li>
+            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Te avisa cada venta y entregás escaneando el QR.</li>
+            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Darte de alta no tiene costo y no necesitás ningún equipo.</li>
+          </ul>
           <p class="promo-nota">Si cobrás con tu Mercado Pago vinculado, Mercado Pago descuenta aparte lo suyo por procesar el pago: eso no es de Oportia.</p>
           <div class="acciones">
-            <a class="boton boton-claro" href="#sumate">Sumá tu local</a>
+            <a class="boton boton-claro" href="para-comercios.html#sumate">Sumá tu local</a>
             <a class="boton boton-linea" href="para-comercios.html">Todo para comercios<svg class="icono" aria-hidden="true"><use href="#i-flecha"/></svg></a>
           </div>
-        </div>
-      </div>
-
-      <h3 class="dia-titulo" data-entrada>Un día con Oportia</h3>
-      <!-- Los mockups son HTML y no capturas: se leen en los dos temas, pesan
-           nada y no hay que rehacerlos cada vez que cambia una pantalla. -->
-      <ol class="dia">
-        <li class="momento" data-entrada style="--i:0">
-          <div class="mock mock-publicar" aria-hidden="true">
-            <div class="mock-barra">Nueva oferta</div>
-            <div class="campo"><small>Qué es</small><span>Pan del día, por kilo</span></div>
-            <div class="campos">
-              <div class="campo"><small>Cantidad</small><span class="contador"><i>−</i>6<i>+</i></span></div>
-              <div class="campo"><small>Precio</small><span>$&nbsp;1.500</span></div>
-            </div>
-            <div class="campo"><small>Retiro</small><span class="retiro"><svg class="icono"><use href="#i-reloj"/></svg>Hoy de 20:00 a 21:00</span></div>
-            <span class="mock-boton">Publicar</span>
-          </div>
-          <div class="texto">
-            <span class="hora">19:30 · al cierre</span>
-            <h4>Publicás en un minuto</h4>
-            <p>Qué es, cuántas tenés y a qué hora te lo pasan a buscar. Lo que publicás seguido lo guardás como plantilla, y puede salir solo.</p>
-          </div>
-        </li>
-        <li class="momento" data-entrada style="--i:1">
-          <div class="mock mock-avisos" aria-hidden="true">
-            <div class="noti n1">
-              <span class="marca-tile"><svg viewBox="0 0 100 100"><use href="#simbolo" width="100" height="100"/></svg></span>
-              <span><span class="tenue">Oportia · ahora</span><strong>¡Vendiste! · 2 u.</strong><span class="tenue">Pan del día · <b class="pagada">Pagada</b></span></span>
-            </div>
-            <div class="noti n2">
-              <span class="marca-tile"><svg viewBox="0 0 100 100"><use href="#simbolo" width="100" height="100"/></svg></span>
-              <span><span class="tenue">Oportia · hace 4 min</span><strong>¡Vendiste! · 1 u.</strong><span class="tenue">Pan del día · <b class="pagada">Pagada</b></span></span>
-            </div>
-            <div class="quedan-fila"><span>Pan del día</span><span class="barra"><i style="--v:.5"></i></span><span>3 de 6</span></div>
-          </div>
-          <div class="texto">
-            <span class="hora">19:34</span>
-            <h4>Te avisan las ventas</h4>
-            <p>Por cada reserva te llega un aviso al teléfono. Si el cliente paga con Mercado Pago, la ves pagada antes de preparar nada.</p>
-          </div>
-        </li>
-        <li class="momento" data-entrada style="--i:2">
-          <div class="mock mock-qr" aria-hidden="true">
-            <div class="visor"><svg class="qr"><use href="#i-qr"/></svg><span class="linea"></span></div>
-            <div class="entregado"><span class="ok"><svg class="icono"><use href="#i-check"/></svg></span><span><strong>Entregado</strong><span class="tenue">Código K7Q4M2 · 2 u.</span></span></div>
-          </div>
-          <div class="texto">
-            <span class="hora">20:10</span>
-            <h4>Entregás escaneando el QR</h4>
-            <p>Desde tu teléfono o desde la tablet del local en modo mostrador. Cada reserva se entrega una sola vez.</p>
-          </div>
-        </li>
-        <li class="momento" data-entrada style="--i:3">
-          <div class="mock mock-panel" aria-hidden="true">
-            <div class="pestanas"><b class="activo">Hoy</b><b>Ventas</b><b>Local</b></div>
-            <div class="fichas">
-              <div><small>Vendido hoy</small><strong>$&nbsp;13.500</strong></div>
-              <div><small>Unidades salvadas</small><strong>9</strong></div>
-            </div>
-            <div class="barras"><i style="--v:.45"></i><i style="--v:.6"></i><i style="--v:.35"></i><i style="--v:.7"></i><i style="--v:.55"></i><i style="--v:.8"></i><i class="hoy" style="--v:.9"></i></div>
-          </div>
-          <div class="texto">
-            <span class="hora">21:00 · cierre del día</span>
-            <h4>Ves lo que recuperaste</h4>
-            <p>Lo vendido, lo que sobró y lo cobrado, y con un toque lo duplicás para mañana. El día 1, el resumen del mes.</p>
-          </div>
-        </li>
-      </ol>
-
-      <!-- Las herramientas, de un vistazo: el detalle está en
-           para-comercios.html. -->
-      <h3 class="dia-titulo" data-entrada>Y todo lo que trae el panel</h3>
-      <ul class="herramientas">
-        <li data-entrada style="--i:0"><a href="para-comercios.html#publicar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-barras-codigo"/></svg></span><span><strong>Mis productos y escáner</strong><span>Escaneás el envase y se completa la oferta.</span></span></a></li>
-        <li data-entrada style="--i:1"><a href="para-comercios.html#publicar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-reloj-arena"/></svg></span><span><strong>Por vencer</strong><span>Anotás lo que vence y te avisamos días antes.</span></span></a></li>
-        <li data-entrada style="--i:2"><a href="para-comercios.html#publicar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-repetir"/></svg></span><span><strong>Plantillas que salen solas</strong><span>Elegís días y hora, y se publica sola.</span></span></a></li>
-        <li data-entrada style="--i:3"><a href="para-comercios.html#entregar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-equipo"/></svg></span><span><strong>Equipo y modo mostrador</strong><span>Dueño, encargado y mostrador, cada uno con lo suyo.</span></span></a></li>
-        <li data-entrada style="--i:4"><a href="para-comercios.html#cobrar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-billetera"/></svg></span><span><strong>Cobro directo</strong><span>Con tu Mercado Pago vinculado, cada venta se cobra en tu cuenta de Mercado Pago.</span></span></a></li>
-        <li data-entrada style="--i:5"><a href="para-comercios.html#cobrar"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-documento"/></svg></span><span><strong>Reporte mensual</strong><span>En PDF o por mail, y tus ventas en Excel.</span></span></a></li>
-        <li data-entrada style="--i:6"><a href="para-comercios.html#clientes"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-imprimir"/></svg></span><span><strong>Cartel con QR</strong><span>Para la caja o la vidriera: te siguen con la cámara.</span></span></a></li>
-        <li data-entrada style="--i:7"><a href="para-comercios.html#clientes"><span class="burbuja-c"><svg class="icono" aria-hidden="true"><use href="#i-estrella"/></svg></span><span><strong>Opiniones y seguidores</strong><span>Respondés las opiniones; tus seguidores reciben tus ofertas.</span></span></a></li>
-      </ul>
-
-      <div class="alta" id="sumate">
-        <div data-entrada>
-          <h3>Sumá tu local</h3>
-          <ol>
-            <li>Bajá Oportia y, al crear tu cuenta, elegí «Tengo un comercio».</li>
-            <li>Cargá los datos de tu local. Los verificamos antes de publicar.</li>
-            <li>Cuando lo aprobamos te avisamos, y ya podés publicar. Ahí arrancan tus 2 meses sin comisión.</li>
-          </ol>
-          <div class="tiendas">
-            <a class="tienda tienda-play" href="https://play.google.com/store/apps/details?id=com.oportia.salva&amp;referrer=utm_source%3Dsitio%26utm_medium%3Dinicio">
-              <img src="img/google-play-es-290.webp" srcset="img/google-play-es-290.webp 290w, img/google-play-es.png 646w" sizes="145px" width="646" height="250" loading="lazy" alt="Disponible en Google Play">
-            </a>
-            <a class="tienda tienda-ios" data-app-store href="https://apps.apple.com/ar/app/id6832731397">
-              <svg class="icono" aria-hidden="true"><use href="#i-telefono"/></svg>
-              <span><small>Descargalo en</small><b>App Store</b></span>
-            </a>
-          </div>
-        </div>
-        <div class="condiciones" id="condiciones" data-entrada style="--i:1">
-          <p class="grande">Darte de alta no tiene costo</p>
-          <ul class="tildes">
-            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Tus primeros 2 meses, sin comisión:</strong> desde que aprobamos tu local, lo que vendés es todo tuyo. Después, una comisión por cada venta.</span></li>
-            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>No necesitás ningún equipo: alcanza con tu teléfono.</li>
-            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Las condiciones comerciales las acordamos con vos antes de que empieces a vender, y siempre las ves claras en la app.</li>
-            <li><svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>Si vinculás tu Mercado Pago, cada venta se cobra en tu cuenta, sin esperar nuestra transferencia.</li>
-          </ul>
-          <p>¿Querés conocerlas antes de sumarte? Escribinos y te contamos.</p>
-          <div class="acciones">
-            <a class="boton boton-claro" href="https://wa.me/5492494679737?text=Hola%2C%20quiero%20sumar%20mi%20local%20a%20Oportia."><svg class="icono" aria-hidden="true"><use href="#i-chat"/></svg>Escribinos por WhatsApp</a>
-            <a class="boton boton-linea" href="mailto:soporte@oportia.com.ar?subject=Quiero%20sumar%20mi%20local&amp;body=Hola%2C%20tengo%20un%20local%20y%20quiero%20conocer%20las%20condiciones%20para%20sumarme.%0A%0ANombre%20del%20local%3A%20%0ARubro%3A%20%0ACiudad%3A%20%0ATel%C3%A9fono%3A%20"><svg class="icono" aria-hidden="true"><use href="#i-mail"/></svg>Mandanos un mail</a>
-          </div>
-          <p class="nota">soporte@oportia.com.ar · WhatsApp +54&nbsp;9&nbsp;249&nbsp;467-9737</p>
         </div>
       </div>
     </div>
@@ -758,7 +663,7 @@
         </div>
         <div data-entrada style="--i:1">
           <h3>Si tenés un comercio</h3>
-          <details><summary>¿Cuánto cuesta usar Oportia?</summary><p>Darte de alta no tiene costo y no tenés que comprar equipos: alcanza con tu teléfono. Tus primeros 2 meses desde que aprobamos tu local son sin comisión de Oportia; después, Oportia cobra una comisión por cada venta, sin costo fijo. Las condiciones comerciales las acordamos con vos antes de que empieces a vender, y después las ves claras en la app. Si cobrás con tu Mercado Pago vinculado, Mercado Pago cobra aparte lo suyo por procesar el pago. ¿Querés conocerlas antes? <a href="#condiciones">Escribinos</a>.</p></details>
+          <details><summary>¿Cuánto cuesta usar Oportia?</summary><p>Darte de alta no tiene costo y no tenés que comprar equipos: alcanza con tu teléfono. Tus primeros 2 meses desde que aprobamos tu local son sin comisión de Oportia; después, Oportia cobra una comisión por cada venta, sin costo fijo. Las condiciones comerciales las acordamos con vos antes de que empieces a vender, y después las ves claras en la app. Si cobrás con tu Mercado Pago vinculado, Mercado Pago cobra aparte lo suyo por procesar el pago. ¿Querés conocerlas antes? <a href="para-comercios.html#condiciones">Escribinos</a>.</p></details>
           <details><summary>¿Cuándo cobro?</summary><p>Con tu Mercado Pago vinculado, que es lo que te recomendamos, cada venta se cobra en tu cuenta de Mercado Pago, con la comisión de Oportia ya descontada: no hay transferencia nuestra que esperar ni datos de cobro que cargar. La plata queda disponible según el plazo que elegiste en tu cuenta de Mercado Pago, y Mercado Pago descuenta su propia comisión. Si todavía no tenés Mercado Pago, la venta entra en la cuenta de Oportia y te transferimos lo tuyo —la venta menos la comisión, que se calcula sobre lo efectivamente cobrado— a partir de los 7 días del retiro, a la cuenta que cargaste en tus datos de cobro. Cada transferencia la ves en la app, venta por venta.</p></details>
           <details><summary>¿Qué puedo publicar?</summary><p>Productos en buen estado que están por vencer, que te sobraron o que necesitás rotar, siempre que tengan fecha o vida útil: pan y facturas, platos del día, bebidas sin alcohol, lácteos, suplementos con registro de ANMAT, cosmética, artículos de limpieza, alimento para mascotas, flores, aceites y lubricantes, pinturas y adhesivos, agendas y útiles de temporada. No van: nada vencido, medicamentos, bebidas alcohólicas, tabaco, productos veterinarios que controla SENASA o que piden receta del veterinario, ni, por ahora, lo que no vence (ropa, calzado o electrónica). Lo que vendés es tu responsabilidad, igual que en el mostrador.</p></details>
           <details><summary>¿Y si no lo vienen a buscar?</summary><p>La venta es tuya y no se devuelve: lo preparaste y lo guardaste.</p></details>
@@ -803,6 +708,7 @@
       <h2 id="pie-salva">Oportia</h2>
       <ul>
         <li><a href="./#como-funciona">Cómo funciona</a></li>
+        <li><a href="/hoy">Ofertas de hoy</a></li>
         <li><a href="para-comercios.html">Para comercios</a></li>
         <li><a href="https://comercios.oportia.com.ar/" rel="noopener">Panel del comercio</a></li>
         <li><a href="./#preguntas">Preguntas frecuentes</a></li>

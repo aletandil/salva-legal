@@ -12,6 +12,16 @@
   font-display: swap;
   src: url(fuentes/plus-jakarta-sans-latin.woff2) format("woff2");
 }
+/* La de respaldo con las medidas de la de la marca, como en estilo.css: el
+   texto no salta de lugar cuando llega la fuente. */
+@font-face {
+  font-family: "Plus Jakarta Sans respaldo";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 104.16%;
+  ascent-override: 99.65%;
+  descent-override: 21.31%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: light dark;
@@ -87,7 +97,7 @@ body {
   margin: 0;
   background: var(--fondo);
   color: var(--tinta);
-  font: 16px/1.6 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font: 16px/1.6 "Plus Jakarta Sans", "Plus Jakarta Sans respaldo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   /* El teléfono y las tarjetas que flotan se asoman por los costados; nunca
      tiene que aparecer una barra horizontal. */
   overflow-x: clip;
@@ -548,6 +558,56 @@ html:not(.js) .recorrido { display: none; }
 .condiciones .acciones { margin-top: 16px; }
 .condiciones .nota { margin-top: 14px; font-size: 13px; color: #A9B8D0; }
 
+/* «Quiero sumar mi local»: el formulario corto, debajo de los pasos. Los
+   campos van claros sobre el marino, como los botones de la sección. */
+.pedir-alta {
+  margin-top: 40px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 32px; align-items: start;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 20px; padding: 28px;
+}
+.pedir-alta { display: none; }
+.js .pedir-alta { display: grid; }
+.pedir-alta h3 { color: #fff; font-size: 22px; margin: 0 0 10px; }
+.pedir-alta p { margin: 0; color: #C3D0E4; font-size: 15px; }
+.pedir-alta-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; }
+.pedir-alta-form[hidden] { display: none; }
+.campo-form { display: grid; gap: 6px; }
+.campo-ancho { grid-column: 1 / -1; }
+.campo-form label { font-weight: 700; font-size: 14px; color: #fff; }
+.campo-form .opcional { font-weight: 500; color: #A9B8D0; }
+.campo-form input {
+  min-height: 46px; padding: 10px 12px; border-radius: 12px; min-width: 0;
+  font: inherit; font-size: 16px; color: var(--tinta); background: #fff;
+  border: 1.5px solid transparent;
+}
+.campo-form input::placeholder { color: #7A879D; }
+.campo-form input:focus-visible { outline: 3px solid var(--cian); outline-offset: 1px; }
+.campo-form input[aria-invalid="true"] { border-color: #FF9B8F; }
+/* Fuera de la vista y del teclado, pero no `display: none`: hay robots que
+   saltean lo que no se muestra. */
+.trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.pedir-alta-error { color: #FFC9C2 !important; font-weight: 600; }
+.pedir-alta-error[hidden] { display: none; }
+.pedir-alta-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.pedir-alta-acciones .boton { border: 0; cursor: pointer; }
+.pedir-alta-acciones .boton[disabled] { opacity: .7; cursor: progress; }
+.pedir-alta-acciones .nota { font-size: 13px; color: #A9B8D0; }
+.pedir-alta-listo[hidden] { display: none; }
+.pedir-alta-listo .grande {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 8px;
+  font-size: 22px; font-weight: 800; color: #fff; line-height: 1.25;
+}
+.pedir-alta-listo .icono { flex: none; width: 26px; height: 26px; color: var(--cian); }
+.pedir-alta-listo:focus { outline: none; }
+@media (max-width: 900px) {
+  .pedir-alta { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
+}
+@media (max-width: 600px) {
+  .pedir-alta-form { grid-template-columns: minmax(0, 1fr); }
+  .pedir-alta-acciones .boton { width: 100%; justify-content: center; }
+}
+
 /* Impacto */
 .impacto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .ilustracion { margin: 0; border-radius: 28px; overflow: hidden; border: 1px solid var(--borde); box-shadow: var(--sombra); background: #EEF4FB; }
@@ -761,6 +821,30 @@ details p { margin: 0; padding: 0 18px 18px; color: var(--tinta-media); font-siz
 }
 .beneficios li { display: inline-flex; gap: 8px; align-items: center; }
 .beneficios .icono { width: 18px; height: 18px; color: var(--primario); }
+
+/* ---------- Las ofertas de hoy, por ciudad ---------- */
+/* Bajo las tiendas: el link siempre (anda sin JavaScript) y, cuando
+   portada.js trae las ciudades, el selector. */
+.elegir-ciudad { margin: 18px 0 0; display: grid; gap: 10px; max-width: 30em; }
+.elegir-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+/* Con JavaScript ocupa su lugar desde el principio (si apareciera al
+   llegar las ciudades, empujaría todo lo de abajo); sin JavaScript, o si
+   la lista no llega, no está y queda el link. */
+.elegir-fila, .js .elegir-fila.sin-ciudades { display: none; }
+.js .elegir-fila { display: flex; }
+.elegir-fila .boton { border: 0; cursor: pointer; }
+.elegir-fila label { flex: 1 0 100%; font-weight: 700; font-size: 15px; color: var(--tinta); }
+.elegir-fila select {
+  flex: 1 1 12em; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+  font: inherit; font-size: 15px; color: var(--tinta); background: var(--papel);
+  border: 1px solid var(--borde);
+}
+.ver-hoy {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; font-weight: 700; color: var(--primario); text-decoration: none;
+}
+.ver-hoy .icono { width: 18px; height: 18px; transition: transform .16s ease-out; }
+.ver-hoy:hover .icono { transform: translateX(3px); }
 
 /* ---------- El ticket que sube en el teléfono ---------- */
 .pantalla-ticket {
