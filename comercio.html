@@ -62,6 +62,15 @@
     // los botones con las direcciones que ya trae el HTML y, si el Worker
     // no puso el local, el aviso genérico en vez del esqueleto para siempre.
     if (!S) {
+      // En iPhone el botón fijo trae Play en el HTML: sin ofertas.js nadie
+      // lo corregía y mandaba a la tienda equivocada. La dirección del App
+      // Store ya está en el botón de la sección.
+      if (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+        var fijo = document.getElementById('bajar-fijo');
+        fijo.href = document.getElementById('appstore').href;
+        fijo.textContent = 'Bajar la app';
+      }
       if (!contenido.querySelector('.servido')) aviso(valido ? 'generico' : 'nosirve');
       return;
     }
@@ -70,10 +79,13 @@
     // cartel o del link): así la app sabe qué local trajo a quien instaló.
     // La ficha de Apple no tiene referrer.
     var aPlay = S.play('comercio', valido ? id : '', location.search);
-    var appStore = window.SALVA_APP_STORE || '';
+    // `undefined` es que tiendas.js no cargó: queda la dirección que ya
+    // trae el HTML. Vacía a propósito ('') sí esconde el botón.
+    var appStore = window.SALVA_APP_STORE;
     document.getElementById('play').href = aPlay;
     if (appStore) document.getElementById('appstore').href = appStore;
-    else document.getElementById('appstore').hidden = true;
+    else if (appStore === '') document.getElementById('appstore').hidden = true;
+    else appStore = document.getElementById('appstore').href;
     var bajar = document.getElementById('bajar-fijo');
     bajar.href = S.IOS && appStore ? appStore : aPlay;
     if (S.IOS && !appStore) bajar.hidden = true;

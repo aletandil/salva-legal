@@ -122,7 +122,7 @@
   </div>
 
   <div class="botones" id="bajar" hidden>
-    <a class="boton borde" id="app-store" href="#">¿No tenés la app? Bajala del App Store</a>
+    <a class="boton borde" id="app-store" href="https://apps.apple.com/ar/app/id6832731397">¿No tenés la app? Bajala del App Store</a>
   </div>
   <p class="nota">¿Algo no anduvo? Escribinos a
     <a href="mailto:soporte@oportia.com.ar">soporte@oportia.com.ar</a>.</p>
@@ -167,8 +167,11 @@
     document.getElementById(tarjeta).hidden = false;
     // Sólo en iPhone: en Android el `intent:` ya cae en Play si no está la
     // app. Sin la dirección del App Store (tiendas.js no cargó), sin botón.
-    var appStore = window.SALVA_APP_STORE || '';
-    document.getElementById('app-store').href = appStore;
+    // `undefined` es que tiendas.js no cargó: queda la dirección del HTML.
+    var appStore = window.SALVA_APP_STORE;
+    if (appStore) document.getElementById('app-store').href = appStore;
+    else if (appStore === '') appStore = '';
+    else appStore = document.getElementById('app-store').href;
     document.getElementById('bajar').hidden = !telefono || android || !appStore;
     var botones = document.querySelectorAll('[data-abrir]');
     for (var i = 0; i < botones.length; i++) {

@@ -225,10 +225,12 @@
   document.addEventListener('DOMContentLoaded', function () {
     var id = new URLSearchParams(location.search).get('id') || '';
     var valido = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-    var appStore = window.SALVA_APP_STORE || '';
+    // `undefined` es que tiendas.js no cargó: queda la dirección del HTML.
+    var appStore = window.SALVA_APP_STORE;
     document.getElementById('bajar').href = play(valido ? id : '');
     if (appStore) document.getElementById('appstore').href = appStore;
-    else document.getElementById('appstore').hidden = true;
+    else if (appStore === '') document.getElementById('appstore').hidden = true;
+    else appStore = document.getElementById('appstore').href;
     if (IOS) {
       // En el iPhone, el App Store primero; Play queda abajo por si se abre
       // desde un iPad para mandárselo a otro. Sin la dirección (tiendas.js
@@ -249,6 +251,10 @@
     abrir.href = enlaceALaApp(id);
     abrir.hidden = false;
 
+    // Con tope, como ofertas.js: la red colgada dejaba el esqueleto para
+    // siempre en vez del aviso de error.
+    var control = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (control) setTimeout(function () { control.abort(); }, 12000);
     fetch(SUPABASE_URL + '/rest/v1/rpc/oferta_publica', {
       method: 'POST',
       headers: {
@@ -256,7 +262,8 @@
         'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ p_id: id })
+      body: JSON.stringify({ p_id: id }),
+      signal: control ? control.signal : undefined
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (filas) {
         document.getElementById('cargando').hidden = true;
@@ -270,20 +277,46 @@
         // como la app y la vista previa del link (2390 en el repo de la
         // app). Sin ofertas.js (no cargó), el precio pelado de siempre.
         var S = window.SalvaOfertas;
-        var precio = function (campo) { return S ? S.precioDe(o, campo) : plata(o[campo]); };
+        // Sin ofertas.js, la misma cuenta por kilo escrita acá: el precio
+        // pelado era el del paso (500 g), la mitad del kilo.
+        var precio = function (campo) {
+          if (S) return S.precioDe(o, campo);
+          var gramos = Number(o.gramos || 0);
+          return o.vende_por === 'kilo' && gramos > 0
+            ? plata(Number(o[campo] || 0) * 1000 / gramos) + '/kg'
+            : plata(o[campo]);
+        };
         texto('precio', (o.con_variantes ? 'desde ' : '') + precio('precio'));
         if (Number(o.precio_original) > Number(o.precio)) texto('antes', precio('precio_original'));
-        if (o.descuento > 0) { texto('descuento', '\u2212' + o.descuento + '%'); mostrar('descuento'); }
+        // Agotada no lleva el rótulo, como la tarjeta de /hoy; y redondeado,
+        // que un descuento con decimales se imprimía crudo.
+        if (o.descuento > 0 && !o.agotada) {
+          texto('descuento', '\u2212' + Math.round(o.descuento) + '%');
+          mostrar('descuento');
+        }
         // El mismo texto que la lista de /hoy ("En el horario del local,
         // hasta el viernes 20/11" incluido); sin ofertas.js, el de antes.
-        texto('retiro', (S && S.retiro(o, new Date())) || ventana(o.retiro_desde, o.retiro_hasta));
+        // Sin fechas no hay ventana que decir: `ventana(null, null)` decía
+        // una fecha de 1970. Como la tarjeta, se omite.
+        var textoRetiro = (S && S.retiro(o, new Date())) ||
+          (o.retiro_desde && o.retiro_hasta ? ventana(o.retiro_desde, o.retiro_hasta) : '');
+        if (textoRetiro) texto('retiro', textoRetiro);
+        else document.getElementById('retiro').hidden = true;
         // Por kilo, `quedan` son pasos, no unidades (1150): el texto lo
         // arma quedanDe, el mismo de la lista de /hoy ("Quedan 0,5 kg").
         // Sin ofertas.js queda el de antes, como con el precio y el retiro.
+        // Sin ofertas.js, la misma conversión por kilo: los pasos crudos
+        // eran el bug que quedanDe vino a arreglar.
+        var quedanSinS = function () {
+          var n = Number(o.quedan || 0), paso = Number(o.gramos || 0);
+          if (o.vende_por === 'kilo' && paso > 0) {
+            return 'Quedan ' + String(Math.round(n * paso / 10) / 100).replace('.', ',') + ' kg';
+          }
+          return n === 1 ? 'Queda 1' : 'Quedan ' + n;
+        };
         texto('quedan', o.agotada
           ? 'Por ahora no quedan. Con la app te avisamos si vuelve.'
-          : S ? S.quedanDe(o)
-          : o.quedan === 1 ? 'Queda 1' : 'Quedan ' + o.quedan);
+          : S ? S.quedanDe(o) : quedanSinS());
         if (o.descripcion) { texto('descripcion', o.descripcion); mostrar('descripcion'); }
         if (o.tipo === 'surprise_pack') mostrar('sorpresa');
 
@@ -375,8 +408,9 @@
   </div>
 
   <div class="tarjeta" id="error" hidden>
-    <p style="margin:0">No pudimos cargar la oferta. Revisá tu conexión y
-    volvé a abrir el link.</p>
+    <p style="margin-top:0">No pudimos cargar la oferta. Revisá tu conexión
+    y probá de nuevo.</p>
+    <p style="margin-bottom:0"><a href="" onclick="location.reload(); return false">Reintentar</a></p>
   </div>
 
   <!-- Sin JavaScript (un lector, un navegador con los scripts apagados) la

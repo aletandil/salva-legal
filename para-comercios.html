@@ -503,7 +503,11 @@
           <h3>¿Preferís que te escribamos?</h3>
           <p>Dejanos estos datos y te escribimos por WhatsApp en el día para contarte cómo es y ayudarte a cargar el local.</p>
         </div>
-        <form class="pedir-alta-form" novalidate>
+        <!-- Sin portada.js (no cargó), el formulario se ve igual (lo muestra la
+           clase js) y enviarlo lo mandaba por GET a esta misma dirección,
+           con el WhatsApp y el mail en la consulta. El envío de verdad lo
+           hace portada.js; esto sólo frena el del navegador. -->
+        <form class="pedir-alta-form" novalidate onsubmit="return false">
           <div class="campo-form">
             <label for="alta-nombre">Nombre del local</label>
             <input id="alta-nombre" name="nombre" type="text" autocomplete="organization" required minlength="2" maxlength="120">

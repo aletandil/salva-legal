@@ -16,8 +16,12 @@
   // llevaban a ningún lado). La URL de verdad vive en tiendas.js, que se
   // carga antes que este archivo: si cambia, acá se pone la nueva. Si
   // tiendas.js la deja vacía, quedan como "Próximamente", sin `href`.
-  var appStore = (window.SALVA_APP_STORE || '').trim();
+  // `undefined` es que tiendas.js no cargó: quedan los links del HTML, que
+  // ya traen la dirección. Vacía a propósito sí es "Próximamente".
+  var appStore = typeof window.SALVA_APP_STORE === 'string'
+    ? window.SALVA_APP_STORE.trim() : null;
   document.querySelectorAll('[data-app-store]').forEach(function (el) {
+    if (appStore === null) return;
     if (/^https:\/\/apps\.apple\.com\//.test(appStore)) {
       el.href = appStore;
     } else {
@@ -37,14 +41,15 @@
     var q = new URLSearchParams(location.search), del = {};
     ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
       var v = (q.get(k) || '').trim().toLowerCase();
-      if (/^[a-z0-9_.-]{1,40}$/.test(v)) del[k] = v;
+      var largo = k === 'utm_campaign' ? 60 : 40;
+      if (new RegExp('^[a-z0-9_.-]{1,' + largo + '}$').test(v)) del[k] = v;
     });
-    if (!del.utm_source) return;
+    if (!del.utm_source && !del.utm_medium && !del.utm_campaign) return;
     document.querySelectorAll('a[href^="https://play.google.com/store/apps/details?id=com.oportia.salva"]')
       .forEach(function (a) {
         var u = new URL(a.href);
         var propio = new URLSearchParams(u.searchParams.get('referrer') || '');
-        var partes = ['utm_source=' + del.utm_source];
+        var partes = ['utm_source=' + (del.utm_source || propio.get('utm_source') || 'sitio')];
         var medio = del.utm_medium || propio.get('utm_medium');
         if (medio) partes.push('utm_medium=' + medio);
         if (del.utm_campaign) partes.push('utm_campaign=' + del.utm_campaign);
@@ -193,7 +198,7 @@
       if (d.nombre.length < 2) return 'nombre_invalido';
       if (d.rubro.length < 2) return 'rubro_invalido';
       if (d.ciudad.length < 2) return 'ciudad_invalida';
-      if (!/^\+?[0-9]{8,15}$/.test(d.telefono.replace(/[\s().-]/g, ''))) return 'telefono_invalido';
+      if (!/^\+?[0-9]{8,15}$/.test(d.telefono.replace(/[\s().\/-]/g, ''))) return 'telefono_invalido';
       if (d.mail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.mail)) return 'mail_invalido';
       return null;
     }

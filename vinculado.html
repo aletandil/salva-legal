@@ -14,10 +14,13 @@
 </head>
 <body>
 <main>
-  <h1 id="titulo" style="margin-top:56px">Listo</h1>
+  <!-- El texto de arranque es neutro: el resultado lo dice el script según
+       `estado`, y sin JavaScript esto no puede afirmar que quedó vinculada
+       si la vuelta fue con error. -->
+  <h1 id="titulo" style="margin-top:56px">Mercado Pago</h1>
   <div class="tarjeta">
-    <p id="texto" style="margin-top:0">Tu cuenta de Mercado Pago quedó
-    vinculada. Desde ahora cobrás directo en ella.</p>
+    <p id="texto" style="margin-top:0">Volvé a Oportia para ver cómo quedó
+    tu cuenta de Mercado Pago.</p>
     <p><a class="boton-app" id="abrir" href="salva://mercadopago">Volver a Oportia</a></p>
     <p id="ayuda" style="color:var(--tinta-suave);font-size:14px;margin-bottom:0">
       Si no se abre sola, cerrá esta pestaña y entrá a la app.</p>
@@ -88,6 +91,10 @@
       ' Probá de nuevo desde la app.';
     document.getElementById('ayuda').style.display = 'none';
   } else {
+    document.getElementById('titulo').textContent = 'Listo';
+    document.getElementById('texto').textContent =
+      'Tu cuenta de Mercado Pago quedó vinculada. Desde ahora cobrás ' +
+      'directo en ella.';
     try { window.location.replace(app); } catch (e) {}
   }
 </script>

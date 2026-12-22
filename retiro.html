@@ -34,8 +34,13 @@
     var o = { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false };
     var d = { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'short' };
     var a = new Date(desde), b = new Date(hasta);
+    // Si cierra de madrugada, la hora de fin es del día siguiente: sin su
+    // fecha se leía como si ya hubiera pasado ("20:00 a 01:00" del mismo
+    // día).
+    var mismoDia = a.toLocaleDateString('es-AR', d) === b.toLocaleDateString('es-AR', d);
     return a.toLocaleDateString('es-AR', d) + ' de ' + a.toLocaleTimeString('es-AR', o) +
-      ' a ' + b.toLocaleTimeString('es-AR', o);
+      ' a ' + (mismoDia ? '' : b.toLocaleDateString('es-AR', d) + ' ') +
+      b.toLocaleTimeString('es-AR', o);
   }
 
   // Con centavos si los tiene, como la app: quien va a retirar tiene que
@@ -74,6 +79,10 @@
       : 'salva://retiro?t=' + token;
     abrir.hidden = false;
 
+    // Con tope, como ofertas.js: la red colgada dejaba el esqueleto para
+    // siempre en vez del aviso de error.
+    var control = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (control) setTimeout(function () { control.abort(); }, 12000);
     fetch(SUPABASE_URL + '/rest/v1/rpc/ticket_compartido', {
       method: 'POST',
       headers: {
@@ -81,7 +90,8 @@
         'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ p_token: token })
+      body: JSON.stringify({ p_token: token }),
+      signal: control ? control.signal : undefined
     // Una respuesta que no es 200 (la base caída, un 500) no es un link
     // vencido: antes caía en "Este link ya no está activo" y quien iba a
     // retirar creía que se lo habían sacado. Va al aviso de error, que
@@ -89,7 +99,13 @@
     }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
       .then(function (filas) {
         var t = filas && filas[0];
-        if (!t) { document.getElementById('nosirve').hidden = false; return; }
+        if (!t) {
+          // El link ya no sirve: el botón de abrir la app en este ticket
+          // contradecía el aviso.
+          document.getElementById('abrir').hidden = true;
+          document.getElementById('nosirve').hidden = false;
+          return;
+        }
         texto('para', 'Para ' + t.quien_retira);
         texto('codigo', t.pickup_code.split('').join(' '));
         texto('comercio', t.comercio);

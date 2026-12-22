@@ -398,20 +398,31 @@
     }
   }
 
+  // Con la red colgada (no caída: colgada), un pedido sin tope dejaba el
+  // esqueleto para siempre en vez de caer en el aviso de error que cada
+  // página ya tiene. 12 segundos y se corta como cualquier falla.
+  function conTope(opciones) {
+    if (typeof AbortController === 'undefined') return opciones;
+    var control = new AbortController();
+    setTimeout(function () { control.abort(); }, 12000);
+    opciones.signal = control.signal;
+    return opciones;
+  }
+
   function rpc(nombre, parametros) {
-    return fetch(API.url + '/rest/v1/rpc/' + nombre, {
+    return fetch(API.url + '/rest/v1/rpc/' + nombre, conTope({
       method: 'POST',
       headers: {
         'apikey': API.clave, 'Authorization': 'Bearer ' + API.clave, 'Content-Type': 'application/json'
       },
       body: JSON.stringify(parametros)
-    }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    })).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
   }
 
   function leer(tabla, consulta) {
-    return fetch(API.url + '/rest/v1/' + tabla + '?' + consulta, {
+    return fetch(API.url + '/rest/v1/' + tabla + '?' + consulta, conTope({
       headers: { 'apikey': API.clave, 'Authorization': 'Bearer ' + API.clave }
-    }).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
+    })).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
   }
 
   // Las ciudades para elegir (el selector de la portada y `/hoy`): primero
@@ -443,7 +454,7 @@
   // (`telefono_invalido`, `demasiados_pedidos`…) para poder decir qué
   // corregir; sin clave, el código HTTP o 'sin_conexion'.
   function quieroSumarMiLocal(d) {
-    return fetch(API.url + '/rest/v1/rpc/quiero_sumar_mi_local', {
+    return fetch(API.url + '/rest/v1/rpc/quiero_sumar_mi_local', conTope({
       method: 'POST',
       headers: {
         'apikey': API.clave, 'Authorization': 'Bearer ' + API.clave, 'Content-Type': 'application/json'
@@ -452,7 +463,7 @@
         p_nombre: d.nombre, p_rubro: d.rubro, p_ciudad: d.ciudad,
         p_telefono: d.telefono, p_mail: d.mail || null, p_trampa: d.trampa || null
       })
-    }).then(function (r) {
+    })).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (b) {
         if (r.ok) return b;
         return Promise.reject((b && typeof b.message === 'string' && /^[a-z_]+$/.test(b.message))
