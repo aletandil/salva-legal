@@ -38,6 +38,10 @@
      antes del DOMContentLoaded de abajo. -->
 <script src="/tiendas.js" defer></script>
 <script src="/ofertas.js" defer></script>
+<!-- Sin JavaScript, si el Worker no puso el contenido, el esqueleto de
+     carga no se va nunca: se esconde y quedan los botones de las tiendas.
+     Si el Worker lo puso, no hay esqueleto que esconder. -->
+<noscript><style>#contenido [aria-busy="true"] { display: none; }</style></noscript>
 <script>
   // Las ofertas de hoy de una ciudad (1431 y 1880 en el repo de la app).
   //
@@ -56,7 +60,15 @@
     var S = window.SalvaOfertas;
     var contenido = document.getElementById('contenido');
     var desdeLaDireccion = /^\/hoy\/([^/]+)\/?$/.exec(location.pathname);
-    var slug = ((desdeLaDireccion ? decodeURIComponent(desdeLaDireccion[1])
+    // Un slug con el % cortado (`/hoy/%E0%A4%A`) hacía tirar a
+    // decodeURIComponent y la página quedaba en el esqueleto, sin botones:
+    // es un link que no sirve, como cualquier slug inválido.
+    var deLaDireccion = '';
+    if (desdeLaDireccion) {
+      try { deLaDireccion = decodeURIComponent(desdeLaDireccion[1]); }
+      catch (e) { deLaDireccion = desdeLaDireccion[1]; }
+    }
+    var slug = ((desdeLaDireccion ? deLaDireccion
       : new URLSearchParams(location.search).get('ciudad')) || '').trim().toLowerCase();
     var valido = /^[a-z0-9-]{1,60}$/.test(slug);
 

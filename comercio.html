@@ -26,6 +26,10 @@
      del DOMContentLoaded de abajo. -->
 <script src="/tiendas.js" defer></script>
 <script src="/ofertas.js" defer></script>
+<!-- Sin JavaScript, si el Worker no puso el contenido, el esqueleto de
+     carga no se va nunca: se esconde y quedan los botones de las tiendas.
+     Si el Worker lo puso, no hay esqueleto que esconder. -->
+<noscript><style>#contenido [aria-busy="true"] { display: none; }</style></noscript>
 <script>
   // Esta página es el destino del link de un local y del QR del cartel que
   // el comercio pega en la caja. Trae el id del comercio.
