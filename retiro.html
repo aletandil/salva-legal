@@ -22,12 +22,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- El código se pide apenas abre la página: conexión y letra antes que
+     la hoja, como en oferta.html. -->
+<link rel="preconnect" href="https://jjlrlfykiqheiliyeuwk.supabase.co" crossorigin>
+<link rel="preload" href="fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 <script>
   var SUPABASE_URL = 'https://jjlrlfykiqheiliyeuwk.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqbHJsZnlraXFoZWlsaXlldXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMzIzODQsImV4cCI6MjEwNDcwODM4NH0.7XpWeksD6BIPe0T02g6Qr5_be008a-Rfq4Z2E6TTxG0';
 
   function texto(id, valor) { document.getElementById(id).textContent = valor; }
+  function anunciar(valor) {
+    document.getElementById('estado-carga').textContent = valor;
+  }
 
   // La hora del local, no la del teléfono: igual que la app.
   function horario(desde, hasta) {
@@ -64,7 +71,11 @@
       location.reload();
     });
     var token = location.hash.replace(/^#/, '');
-    if (!/^[0-9a-f]{48}$/.test(token)) { document.getElementById('nosirve').hidden = false; return; }
+    if (!/^[0-9a-f]{48}$/.test(token)) {
+      document.getElementById('nosirve').hidden = false;
+      anunciar('Este link ya no está activo.');
+      return;
+    }
 
     // Quien tiene la app la abre en el mismo ticket, con el QR. En Android,
     // `intent:` con el paquete: el esquema `salva://` pelado lo puede
@@ -104,6 +115,7 @@
           // contradecía el aviso.
           document.getElementById('abrir').hidden = true;
           document.getElementById('nosirve').hidden = false;
+          anunciar('Este link ya no está activo.');
           return;
         }
         texto('para', 'Para ' + t.quien_retira);
@@ -144,14 +156,19 @@
           ? 'Se paga al retirar: ' + plata(aPagar)
           : 'Ya está pagado: ' + plata(pagado));
         document.getElementById('ticket').hidden = false;
+        anunciar('Retiro compartido en ' + t.comercio + '.');
       })
-      .catch(function () { document.getElementById('error').hidden = false; });
+      .catch(function () {
+        document.getElementById('error').hidden = false;
+        anunciar('No pudimos cargar el retiro. Probá de nuevo en un rato.');
+      });
   });
 </script>
 </head>
 <body>
 <main>
   <h1 style="margin-top:56px">Retiro compartido</h1>
+  <p class="oculto" id="estado-carga" role="status" aria-live="polite"></p>
 
   <div class="tarjeta" id="ticket" hidden>
     <p id="para" style="margin-top:0;font-weight:700"></p>

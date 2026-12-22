@@ -13,8 +13,14 @@
 <meta property="og:image" content="https://oportia.com.ar/compartir.jpg">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06245E">
+<!-- Sin el Worker, esta es la página genérica de cualquier local: no se
+     indexa. Con el Worker, él saca este `robots` y pone el del local
+     (canónica si existe, `noindex` si no), como en oferta.html. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F9FD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1328" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icono.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- La letra antes que la hoja: si llega tarde, el texto salta (CLS). -->
@@ -53,9 +59,15 @@
     var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
     var valido = UUID.test(id);
 
+    // Como en hoy.html: anunciar el resultado sin leer la lista entera.
+    function anunciar(texto) {
+      document.getElementById('estado-carga').textContent = texto;
+    }
     function aviso(x) {
       contenido.innerHTML = '';
-      document.getElementById(x).hidden = false;
+      var caja = document.getElementById(x);
+      caja.hidden = false;
+      anunciar(caja.textContent.replace(/\s+/g, ' ').trim());
     }
 
     // Sin ofertas.js (no cargó) no hay referrer ni pedido a la base: quedan
@@ -108,6 +120,7 @@
         var entre = [r.local.rubro, r.ciudad && r.ciudad.nombre].filter(Boolean).join(', ');
         document.title = r.local.nombre + (entre ? ' (' + entre + ')' : '') + ' · Ofertas en Oportia';
         contenido.innerHTML = S.contenidoDelLocal(r, location.origin, new Date(), S.fotoPublica);
+        anunciar(document.title);
       })
       // La base sin la 1880, o sin conexión: lo de siempre, que el local
       // está en Oportia y los botones.
@@ -121,6 +134,7 @@
   <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
+  <p class="oculto" id="estado-carga" role="status" aria-live="polite"></p>
   <div id="contenido" tabindex="-1">
 <!-- contenido -->
     <div aria-busy="true">

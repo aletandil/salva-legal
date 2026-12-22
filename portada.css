@@ -86,7 +86,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
 /* Lo que se abre desde el menú no puede quedar debajo de la cabecera fija. */
 [id] { scroll-margin-top: 80px; }
 /* Las secciones ya traen 88px de aire arriba: alcanza con que el título
@@ -227,7 +227,7 @@ a { color: var(--primario); text-underline-offset: 3px; }
   font-weight: 800; margin: 16px 0 18px;
 }
 .hero h1 .destacado {
-  background: linear-gradient(100deg, var(--primario) 10%, #00A3E0 90%);
+  background: linear-gradient(100deg, var(--primario) 10%, #0077B6 90%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 @media (prefers-color-scheme: dark) {
@@ -585,7 +585,7 @@ html:not(.js) .recorrido { display: none; }
   color: #0E1A33; caret-color: #0E1A33; color-scheme: light;
   border: 1.5px solid transparent;
 }
-.campo-form input::placeholder { color: #7A879D; }
+.campo-form input::placeholder { color: #5B6881; }
 .campo-form input:focus-visible { outline: 3px solid var(--cian); outline-offset: 1px; }
 .campo-form input[aria-invalid="true"] { border-color: #FF9B8F; }
 /* Fuera de la vista y del teclado, pero no `display: none`: hay robots que
@@ -841,7 +841,9 @@ details p { margin: 0; padding: 0 18px 18px; color: var(--tinta-media); font-siz
 .elegir-fila select {
   flex: 1 1 12em; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 12px;
   font: inherit; font-size: 15px; color: var(--tinta); background: var(--papel);
-  border: 1px solid var(--borde);
+  /* El borde común casi no se distinguía del fondo: es el límite del
+     control y tiene que verse también sin pasar el mouse. */
+  border: 1px solid var(--tinta-tenue);
 }
 .ver-hoy {
   justify-self: start; display: inline-flex; align-items: center; gap: 6px;
@@ -1524,4 +1526,12 @@ details p { margin: 0; padding: 0 18px 18px; color: var(--tinta-media); font-siz
   .galeria::-webkit-scrollbar { display: none; }
   .galeria li { scroll-snap-align: center; }
   .galeria li:nth-child(2) { margin-top: 0; }
+}
+
+/* Con colores forzados, el degradado recortado al texto puede dejarlo
+   transparente sobre el fondo del sistema: vuelve a ser texto común. */
+@media (forced-colors: active) {
+  .hero h1 .destacado, .promo-dos, .destacado-cian, .capitulo-num {
+    background: none; color: CanvasText; -webkit-text-fill-color: CanvasText;
+  }
 }

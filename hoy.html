@@ -23,7 +23,12 @@
 <meta property="og:image:height" content="500">
 <meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06245E">
+<!-- Sin el Worker, esta es la página genérica de cualquier ciudad: no se
+     indexa. Con el Worker, él saca este `robots` y pone el de la ciudad
+     (canónica si tiene locales, `noindex` si no), como en oferta.html. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F9FD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1328" media="(prefers-color-scheme: dark)">
 <!-- Todo con la barra adelante: la página también se sirve como
      `/hoy/tandil`, y ahí `estilo.css` sin barra sería `/hoy/estilo.css`. -->
 <link rel="icon" href="/icono.png">
@@ -73,9 +78,17 @@
     var valido = /^[a-z0-9-]{1,60}$/.test(slug);
 
     function poner(html) { contenido.innerHTML = html; }
+    // El esqueleto dice que está cargando, pero el resultado llegaba en
+    // silencio para un lector de pantalla. Se anuncia sólo el título o el
+    // aviso, no la lista entera.
+    function anunciar(texto) {
+      document.getElementById('estado-carga').textContent = texto;
+    }
     function aviso(id) {
       poner('');
-      document.getElementById(id).hidden = false;
+      var caja = document.getElementById(id);
+      caja.hidden = false;
+      anunciar(caja.textContent.replace(/\s+/g, ' ').trim());
     }
 
     // Sin ofertas.js (no cargó) no hay referrer ni pedido a la base: quedan
@@ -134,6 +147,7 @@
                 (nota ? ' <span class="tenue">· ' + nota + '</span>' : '') + '</a></li>';
             }).join('') + '</ul>' +
             '<p class="nota">¿Tenés un comercio? <a href="/para-comercios.html#sumate">Sumalo a Oportia</a>.</p>');
+          anunciar('Las ofertas de hoy en tu ciudad. Elegí tu ciudad.');
         })
         .catch(function () { aviso('error'); });
       return;
@@ -155,6 +169,7 @@
           document.head.appendChild(robots);
         }
         poner(S.contenidoDeCiudad(r, location.origin, new Date(), S.fotoPublica));
+        anunciar(document.title);
       })
       .catch(function () { aviso('error'); });
   });
@@ -166,6 +181,7 @@
   <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 </div>
 <main>
+  <p class="oculto" id="estado-carga" role="status" aria-live="polite"></p>
   <div id="contenido" tabindex="-1">
 <!-- contenido -->
     <div aria-busy="true">

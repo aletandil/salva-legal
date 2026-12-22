@@ -25,8 +25,12 @@
 <meta property="og:image:height" content="500">
 <meta property="og:image:alt" content="Oportia. Dale otra oportunidad.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06245E">
+<meta name="theme-color" content="#F6F9FD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1328" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icono.png">
+<!-- El pedido a la base es lo que decide si la oferta existe: abrir la
+     conexión mientras baja la hoja ahorra la espera de DNS/TLS. -->
+<link rel="preconnect" href="https://jjlrlfykiqheiliyeuwk.supabase.co" crossorigin>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- La letra antes que la hoja: si llega tarde, el texto salta (CLS). -->
 <link rel="preload" href="/fuentes/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -167,6 +171,11 @@
 
   function texto(id, valor) { document.getElementById(id).textContent = valor; }
   function mostrar(id) { document.getElementById(id).hidden = false; }
+  // El resultado del pedido, para lector de pantalla: el esqueleto solo no
+  // avisaba cuándo terminaba ni si había fallado.
+  function anunciar(valor) {
+    document.getElementById('estado-carga').textContent = valor;
+  }
 
   // A la argentina, como en la app y en la vista previa del link: "$ 4.000",
   // y con centavos si los tiene ("$ 2.999,50"); redondear mostraba otro
@@ -245,6 +254,7 @@
     if (!valido) {
       document.getElementById('cargando').hidden = true;
       mostrar('nosirve');
+      anunciar('Esta oferta ya no está.');
       return;
     }
     var abrir = document.getElementById('abrir');
@@ -268,7 +278,11 @@
       .then(function (filas) {
         document.getElementById('cargando').hidden = true;
         var o = filas && filas[0];
-        if (!o) { mostrar('nosirve'); return; }
+        if (!o) {
+          mostrar('nosirve');
+          anunciar('Esta oferta ya no está.');
+          return;
+        }
 
         document.title = o.titulo + ' · ' + o.comercio + ' · Oportia';
         texto('titulo', o.titulo);
@@ -287,7 +301,10 @@
             : plata(o[campo]);
         };
         texto('precio', (o.con_variantes ? 'desde ' : '') + precio('precio'));
-        if (Number(o.precio_original) > Number(o.precio)) texto('antes', precio('precio_original'));
+        if (Number(o.precio_original) > Number(o.precio)) {
+          texto('antes', precio('precio_original'));
+          mostrar('antes-caja');
+        }
         // Agotada no lleva el rótulo, como la tarjeta de /hoy; y redondeado,
         // que un descuento con decimales se imprimía crudo.
         if (o.descuento > 0 && !o.agotada) {
@@ -340,7 +357,9 @@
         if (foto) {
           var img = document.getElementById('imagen');
           if (foto === ejemplo) mostrar('ilustrativa');
-          img.alt = o.titulo;
+          // El título va como H1 justo debajo: repetirlo como alt hacía
+          // escucharlo dos veces seguidas.
+          img.alt = '';
           img.onerror = function () {
             img.hidden = true;
             document.getElementById('ilustrativa').hidden = true;
@@ -354,16 +373,19 @@
           mostrar('rubro');
         }
         mostrar('oferta');
+        anunciar(document.title);
       })
       .catch(function () {
         document.getElementById('cargando').hidden = true;
         mostrar('error');
+        anunciar('No pudimos cargar la oferta. Revisá tu conexión y probá de nuevo.');
       });
   });
 </script>
 </head>
 <body>
 <main>
+  <p class="oculto" id="estado-carga" role="status" aria-live="polite"></p>
   <a class="marca" href="/"><img src="/icono.png" alt="">Oportia</a>
 
   <div class="oferta" id="cargando" aria-busy="true">
@@ -387,7 +409,7 @@
       <p class="local" id="local"></p>
       <div class="precios">
         <span class="precio" id="precio"></span>
-        <span class="antes" id="antes"></span>
+        <span class="antes" id="antes-caja" hidden><span class="oculto">antes </span><span id="antes"></span></span>
       </div>
       <span class="retiro" id="retiro"></span>
       <p class="quedan" id="quedan"></p>

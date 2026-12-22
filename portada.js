@@ -103,7 +103,13 @@
     if (!form) return;
     var fila = form.querySelector('.elegir-fila');
     var select = form.querySelector('select');
-    var sinCiudades = function () { fila.classList.add('sin-ciudades'); };
+    var sinCiudades = function () {
+      // Si la persona ya había llegado al selector con el teclado, esconder
+      // la fila le dejaba el foco en el body y tenía que empezar de nuevo.
+      var teniaElFoco = fila.contains(document.activeElement);
+      fila.classList.add('sin-ciudades');
+      if (teniaElFoco) form.querySelector('.ver-hoy').focus();
+    };
     if (!S || !S.ciudadesParaElegir) return sinCiudades();
     S.ciudadesParaElegir().then(function (ciudades) {
       if (!ciudades.length) return sinCiudades();
