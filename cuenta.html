@@ -144,16 +144,16 @@
     var telefono = android || /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
-    // Lo que la app necesita es lo que vino de Supabase, sin `tipo`.
-    var resto = new URLSearchParams(location.search);
-    resto.delete('tipo');
-    var consulta = resto.toString();
-    // El hash se vuelve a armar desde sus parámetros, no se copia crudo:
-    // pegado tal cual adentro del `intent://`, un `#Intent;…;end` propio en
-    // el link le ganaba al nuestro y podía abrir otra app con la sesión.
-    // Rearmado, `#` y `;` salen codificados.
-    var hash = h.toString();
-    var camino = 'cuenta' + (consulta ? '?' + consulta : '') + (hash ? '#' + hash : '');
+    // Lo único que la app necesita es el `code` de PKCE: se canjea con el
+    // verificador que guardó el teléfono que pidió el mail, y uno ajeno no
+    // sirve. Todo lo demás queda afuera, y el hash no viaja: con el flujo
+    // viejo Supabase dejaba ahí los tokens de la sesión, y reenviarlos
+    // hacía que un link armado con los tokens de otra cuenta dejara a
+    // quien lo abría adentro de esa cuenta, sin tocar nada (el salto es
+    // solo), reemplazando la sesión que tenía. El `error` tampoco va: el
+    // texto de esta página ya dice que el link no sirve.
+    var code = p.get('code');
+    var camino = 'cuenta' + (code ? '?code=' + encodeURIComponent(code) : '');
     // En Android, `intent:` abre la app si está y, si no, Play: un
     // `salva://` sin la app no hace nada y deja a la persona mirando.
     var destino = android

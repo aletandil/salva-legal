@@ -294,7 +294,14 @@
         // orden que la lista de /hoy y la app. Antes la de ejemplo no
         // llegaba y la página mostraba el nombre del rubro donde la lista
         // mostraba la foto.
-        var nuestra = function (u) { return !!u && u.indexOf(SUPABASE_URL + '/storage/v1/object/public/') === 0; };
+        // La misma defensa que las listas (`fotoPublica` de ofertas.js):
+        // el prefijo solo dejaba pasar `public/../../rest/…`, que el
+        // navegador normaliza a otra ruta del proyecto. Sin ofertas.js, la
+        // misma regla escrita acá.
+        var nuestra = S ? S.fotoPublica : function (u) {
+          return !!u && u.indexOf(SUPABASE_URL + '/storage/v1/object/public/') === 0 &&
+            !/%(2e|2f|5c)|\.\.|[?#]/i.test(u.slice(SUPABASE_URL.length));
+        };
         var ejemplo = S ? S.fotoDeEjemplo(location.origin, o.foto_ilustrativa) : null;
         var foto = nuestra(o.foto) ? o.foto : ejemplo || (nuestra(o.foto_del_comercio) ? o.foto_del_comercio : null);
         if (foto) {

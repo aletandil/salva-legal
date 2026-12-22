@@ -61,9 +61,17 @@
     var token = location.hash.replace(/^#/, '');
     if (!/^[0-9a-f]{48}$/.test(token)) { document.getElementById('nosirve').hidden = false; return; }
 
-    // Quien tiene la app la abre en el mismo ticket, con el QR.
+    // Quien tiene la app la abre en el mismo ticket, con el QR. En Android,
+    // `intent:` con el paquete: el esquema `salva://` pelado lo puede
+    // registrar cualquier app, y si la persona la elige en el selector, el
+    // token del retiro va a parar ahí. Como en cuenta.html y oferta.html.
     var abrir = document.getElementById('abrir');
-    abrir.href = 'salva://retiro?t=' + token;
+    abrir.href = /Android/i.test(navigator.userAgent)
+      ? 'intent://retiro?t=' + token +
+        '#Intent;scheme=salva;package=com.oportia.salva;' +
+        'S.browser_fallback_url=' + encodeURIComponent(
+          'https://play.google.com/store/apps/details?id=com.oportia.salva') + ';end'
+      : 'salva://retiro?t=' + token;
     abrir.hidden = false;
 
     fetch(SUPABASE_URL + '/rest/v1/rpc/ticket_compartido', {

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<!-- El authorization_id viaja en la consulta: que no salga como referer,
+     como en las demás páginas con datos en la dirección. -->
+<meta name="referrer" content="no-referrer">
 <title>Oportia</title>
 <!--
   El permiso que pide una app al conectarse a Oportia (ChatGPT). Supabase
@@ -13,15 +16,19 @@
   repo de la app).
 -->
 <script>
-  location.replace("https://comercios.oportia.com.ar/#/oauth/consent" + location.search);
+  // Sólo el authorization_id, que es lo único que lee el panel: la consulta
+  // entera dejaba meter parámetros propios en el panel desde acá.
+  var autorizacion = new URLSearchParams(location.search).get("authorization_id");
+  var destino = "https://comercios.oportia.com.ar/#/oauth/consent" +
+    (autorizacion ? "?authorization_id=" + encodeURIComponent(autorizacion) : "");
+  location.replace(destino);
 </script>
 </head>
 <body>
 <p>Abriendo Oportia… Si no pasa nada,
 <a id="seguir" href="https://comercios.oportia.com.ar/">entrá al panel del comercio</a>.</p>
 <script>
-  document.getElementById("seguir").href =
-    "https://comercios.oportia.com.ar/#/oauth/consent" + location.search;
+  document.getElementById("seguir").href = destino;
 </script>
 </body>
 </html>

@@ -43,7 +43,17 @@
       var v = (q.get(k) || '').trim().toLowerCase();
       if (/^[a-z0-9_.-]{1,40}$/.test(v)) utm += '&' + k + '=' + v;
     });
-    document.getElementById('abrir').href = 'salva://equipo?t=' + token + utm;
+    // En Android, `intent:` con el paquete: el esquema `salva://` pelado lo
+    // puede registrar cualquier app, y si la persona la elige en el
+    // selector, el token de la invitación va a parar ahí. Como en
+    // cuenta.html y oferta.html.
+    var camino = 'equipo?t=' + token + utm;
+    document.getElementById('abrir').href = /Android/i.test(navigator.userAgent)
+      ? 'intent://' + camino + '#Intent;scheme=salva;package=com.oportia.salva;' +
+        'S.browser_fallback_url=' + encodeURIComponent(
+          'https://play.google.com/store/apps/details?id=com.oportia.salva' +
+          '&referrer=utm_source%3Dsitio%26utm_medium%3Dequipo') + ';end'
+      : 'salva://' + camino;
     document.getElementById('invitacion').hidden = false;
   });
 </script>
