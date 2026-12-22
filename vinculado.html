@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,10 +47,24 @@
       'versión de Oportia. Actualizala desde la tienda.'
   };
   var q = new URLSearchParams(location.search);
-  // Sólo enlaces de la app: si no, la página serviría para mandar a la gente
-  // a cualquier lado desde nuestro dominio.
-  var app = q.get('app') || '';
-  if (app.indexOf('salva://') !== 0) app = 'salva://mercadopago';
+  // Sólo la vuelta de vincular Mercado Pago: `salva://mercadopago`, con el
+  // `code` y el `state` cuando la app completa la vinculación (0660). Otro
+  // destino de la app (equipo, comprobante…) no tiene nada que hacer acá:
+  // sin la lista, un link armado a nuestro dominio abría cualquier pantalla
+  // interna, y con `continuar` la abría solo.
+  var app = 'salva://mercadopago';
+  try {
+    var pedido = new URL(q.get('app') || '');
+    if (pedido.protocol === 'salva:' && pedido.hostname === 'mercadopago' &&
+        (pedido.pathname === '' || pedido.pathname === '/')) {
+      var code = pedido.searchParams.get('code');
+      var state = pedido.searchParams.get('state');
+      if (code && state) {
+        app += '?code=' + encodeURIComponent(code) +
+          '&state=' + encodeURIComponent(state);
+      }
+    }
+  } catch (e) {}
   document.getElementById('abrir').href = app;
 
   if (q.get('estado') === 'continuar') {

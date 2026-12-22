@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -124,12 +124,17 @@
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqbHJsZnlraXFoZWlsaXlldXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMzIzODQsImV4cCI6MjEwNDcwODM4NH0.7XpWeksD6BIPe0T02g6Qr5_be008a-Rfq4Z2E6TTxG0';
   // Para probar la página contra la base local sin tocar este archivo:
   // `oferta.html?id=...&api=http://127.0.0.1:54321&key=<anon local>`. Sólo
-  // direcciones locales: un `api` de afuera haría que la página le muestre a
-  // quien abrió el link lo que quiera quien lo armó.
+  // direcciones locales, y sólo si la página misma se abrió en local: un
+  // `api` de afuera haría que la página le muestre a quien abrió el link lo
+  // que quiera quien lo armó, y en el dominio de verdad un link armado
+  // haría que el navegador de quien lo abre le pegue a un servicio de su
+  // propia máquina.
   (function () {
     var q = new URLSearchParams(location.search);
     var api = q.get('api') || '';
-    if (/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(api) && q.get('key')) {
+    var enLocal = location.hostname === '127.0.0.1' ||
+      location.hostname === 'localhost';
+    if (enLocal && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(api) && q.get('key')) {
       SUPABASE_URL = api;
       SUPABASE_ANON_KEY = q.get('key');
     }

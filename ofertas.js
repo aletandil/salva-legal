@@ -383,10 +383,16 @@
     clave: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqbHJsZnlraXFoZWlsaXlldXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxMzIzODQsImV4cCI6MjEwNDcwODM4NH0.7XpWeksD6BIPe0T02g6Qr5_be008a-Rfq4Z2E6TTxG0'
   };
   // Para probar contra la base local, como oferta.html:
-  // `?api=http://127.0.0.1:54321&key=<anon local>`. Sólo direcciones locales.
+  // `?api=http://127.0.0.1:54321&key=<anon local>`. Sólo direcciones
+  // locales, y sólo si la página misma se abrió en local: en el dominio de
+  // verdad, un link armado haría que el navegador de quien lo abre le pegue
+  // a un servicio de su propia máquina (y el formulario de alta le mandaría
+  // ahí los datos del local).
   if (global.location) {
     var q = new URLSearchParams(global.location.search);
-    if (/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q.get('api') || '') && q.get('key')) {
+    var enLocal = global.location.hostname === '127.0.0.1' ||
+      global.location.hostname === 'localhost';
+    if (enLocal && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(q.get('api') || '') && q.get('key')) {
       API.url = q.get('api');
       API.clave = q.get('key');
     }
