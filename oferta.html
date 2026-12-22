@@ -272,8 +272,12 @@
         // El mismo texto que la lista de /hoy ("En el horario del local,
         // hasta el viernes 20/11" incluido); sin ofertas.js, el de antes.
         texto('retiro', (S && S.retiro(o, new Date())) || ventana(o.retiro_desde, o.retiro_hasta));
+        // Por kilo, `quedan` son pasos, no unidades (1150): el texto lo
+        // arma quedanDe, el mismo de la lista de /hoy ("Quedan 0,5 kg").
+        // Sin ofertas.js queda el de antes, como con el precio y el retiro.
         texto('quedan', o.agotada
           ? 'Por ahora no quedan. Con la app te avisamos si vuelve.'
+          : S ? S.quedanDe(o)
           : o.quedan === 1 ? 'Queda 1' : 'Quedan ' + o.quedan);
         if (o.descripcion) { texto('descripcion', o.descripcion); mostrar('descripcion'); }
         if (o.tipo === 'surprise_pack') mostrar('sorpresa');

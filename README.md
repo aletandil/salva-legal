@@ -72,6 +72,7 @@ la app. El diseño se puede tocar.
 | `cuenta.html?tipo=…` | Links de los mails de cuenta (Supabase) | Dice si la cuenta quedó confirmada o la contraseña cambiada y abre la app |
 | `volver.html` | Vuelta de Mercado Pago después de pagar | Pasa la consulta a `salva://pago` |
 | `vinculado.html` | Vuelta de vincular Mercado Pago | Le pasa el resultado a la app |
+| `oauth/consent.html` | Supabase Auth, cuando una app (ChatGPT) pide conectarse a Oportia: manda a `/oauth/consent?authorization_id=…` | Sólo reenvía al panel del comercio (`comercios.oportia.com.ar/#/oauth/consent`) con el mismo `authorization_id`; el permiso se da ahí, porque el panel usa rutas con `#` |
 
 Las que no tienen nada que mostrar a un buscador llevan `noindex`; `robots.txt`
 explica por qué no se bloquean ahí.

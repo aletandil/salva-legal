@@ -60,6 +60,20 @@
       : new URLSearchParams(location.search).get('ciudad')) || '').trim().toLowerCase();
     var valido = /^[a-z0-9-]{1,60}$/.test(slug);
 
+    function poner(html) { contenido.innerHTML = html; }
+    function aviso(id) {
+      poner('');
+      document.getElementById(id).hidden = false;
+    }
+
+    // Sin ofertas.js (no cargó) no hay referrer ni pedido a la base: quedan
+    // los botones con las direcciones que ya trae el HTML y, si el Worker
+    // no puso la lista, el aviso de error en vez del esqueleto para siempre.
+    if (!S) {
+      if (!contenido.querySelector('.servido')) aviso(slug && !valido ? 'nosirve' : 'error');
+      return;
+    }
+
     // Las tiendas: Play con el referrer, el App Store de tiendas.js.
     var aPlay = S.play('hoy', valido ? slug : '', location.search);
     var appStore = window.SALVA_APP_STORE || '';
@@ -76,12 +90,6 @@
         a.href = abrir;
         a.hidden = false;
       });
-    }
-
-    function poner(html) { contenido.innerHTML = html; }
-    function aviso(id) {
-      poner('');
-      document.getElementById(id).hidden = false;
     }
 
     if (contenido.querySelector('.servido')) return;

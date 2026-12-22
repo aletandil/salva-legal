@@ -53,7 +53,9 @@
   }
 
   // Lo que queda: por kilo, en kilos (la base lo guarda en pasos, 1150):
-  // "Quedan 6" de una oferta de a 500 g eran 3 kg.
+  // "Quedan 6" de una oferta de a 500 g eran 3 kg. Lo usa también
+  // oferta.html, que decía los pasos crudos ("Quedan 6", "Queda 1" por
+  // 500 g): por eso va exportado y no copiado allá.
   function quedanDe(o) {
     var n = Number(o.quedan || 0);
     var paso = Number(o.gramos || 0);
@@ -464,6 +466,7 @@
     escapar: escapar,
     plata: plata,
     desdeDe: desdeDe,
+    quedanDe: quedanDe,
     precioDe: precioDe,
     fotoDeEjemplo: fotoDeEjemplo,
     atributosDeFoto: atributosDeFoto,
