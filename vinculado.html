@@ -56,19 +56,22 @@
   // destino de la app (equipo, comprobante…) no tiene nada que hacer acá:
   // sin la lista, un link armado a nuestro dominio abría cualquier pantalla
   // interna, y con `continuar` la abría solo.
+  //
+  // Sobre el texto y no con `new URL`: Chromium anterior a la 130 (Samsung
+  // Internet, Chrome sin actualizar) arma mal los esquemas propios
+  // (`hostname` vacío, `pathname` '//mercadopago'), el chequeo fallaba en
+  // silencio y la app volvía sin `code` ni `state`.
   var app = 'salva://mercadopago';
-  try {
-    var pedido = new URL(q.get('app') || '');
-    if (pedido.protocol === 'salva:' && pedido.hostname === 'mercadopago' &&
-        (pedido.pathname === '' || pedido.pathname === '/')) {
-      var code = pedido.searchParams.get('code');
-      var state = pedido.searchParams.get('state');
-      if (code && state) {
-        app += '?code=' + encodeURIComponent(code) +
-          '&state=' + encodeURIComponent(state);
-      }
+  var pedido = /^salva:\/\/mercadopago\/?(?:\?([^#]*))?$/.exec(q.get('app') || '');
+  if (pedido) {
+    var consulta = new URLSearchParams(pedido[1] || '');
+    var code = consulta.get('code');
+    var state = consulta.get('state');
+    if (code && state) {
+      app += '?code=' + encodeURIComponent(code) +
+        '&state=' + encodeURIComponent(state);
     }
-  } catch (e) {}
+  }
   document.getElementById('abrir').href = app;
 
   if (q.get('estado') === 'continuar') {
