@@ -94,7 +94,11 @@
       (motivos[q.get('motivo')] || 'Algo salió mal.') +
       ' Probá de nuevo desde la app.';
     document.getElementById('ayuda').style.display = 'none';
-  } else {
+  } else if (q.get('estado') === 'ok') {
+    // Sólo con `ok`: mp-oauth siempre manda el estado, así que sin él (un
+    // link cortado, la página abierta a mano) no hay nada que afirmar, y
+    // queda el texto neutro del HTML. Antes decía "Listo, quedó vinculada"
+    // de una cuenta que quizás no se vinculó.
     document.getElementById('titulo').textContent = 'Listo';
     document.getElementById('texto').textContent =
       'Tu cuenta de Mercado Pago quedó vinculada. Desde ahora cobrás ' +
