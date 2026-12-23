@@ -42,10 +42,14 @@
 </head>
 <body>
 <main>
-  <h1 style="margin-top:56px">Listo</h1>
+  <!-- Mercado Pago vuelve acá también con el pago rechazado o pendiente, y
+       cuando la persona deja el checkout sin pagar (success, pending y
+       failure son la misma dirección). Decía "Listo" y prometía el código
+       de retiro: quien no había podido pagar leía que estaba todo bien. -->
+  <h1 style="margin-top:56px">Volvé a Oportia</h1>
   <div class="tarjeta">
-    <p style="margin-top:0">Ya podés volver a <strong>Oportia</strong> para ver tu
-    reserva y el código de retiro.</p>
+    <p style="margin-top:0">En <strong>Oportia</strong> ves cómo quedó el pago de
+    tu reserva y, si salió, el código de retiro.</p>
     <p><a class="boton-app" id="abrir" href="salva://pago">Abrir Oportia</a></p>
     <script>document.getElementById('abrir').href = destino;</script>
     <p style="color:var(--tinta-suave);font-size:14px;margin-bottom:0">
