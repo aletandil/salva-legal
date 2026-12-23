@@ -36,9 +36,11 @@
     document.getElementById('estado-carga').textContent = valor;
   }
 
-  // La hora del local, no la del teléfono: igual que la app.
+  // La hora del local, no la del teléfono: igual que la app. Con hourCycle
+  // 'h23' y no hour12: false, que en Chrome de hace un par de versiones
+  // escribe "24:15" pasada la medianoche (ver oferta.html).
   function horario(desde, hasta) {
-    var o = { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hour12: false };
+    var o = { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
     var d = { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'short' };
     var a = new Date(desde), b = new Date(hasta);
     // Si cierra de madrugada, la hora de fin es del día siguiente: sin su
