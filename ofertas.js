@@ -162,7 +162,9 @@
       ? '<img ' + atributosDeFoto(foto, ANCHO_DE_TARJETA, ALTO_DE_TARJETA) + ' alt="" loading="lazy">'
       : '<div class="rubro">' + escapar(o.rubro || 'Oportia') + '</div>');
     if (foto && foto === ejemplo) p.push('<span class="ilustrativa">Foto ilustrativa</span>');
-    if ((o.descuento || 0) > 0 && !agotada) p.push('<span class="descuento">\u2212' + o.descuento + '%</span>');
+    // Topado en 99, como la app y la vista previa: toda oferta cobra algo,
+    // y la base redondea $ 400 sobre $ 100.000 a 100, que se lee "gratis".
+    if ((o.descuento || 0) > 0 && !agotada) p.push('<span class="descuento">\u2212' + Math.min(o.descuento, 99) + '%</span>');
     p.push('</div>');
     p.push('<div class="cuerpo">');
     p.push('<h3>' + escapar(o.titulo || '') + '</h3>');

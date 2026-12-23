@@ -312,7 +312,9 @@
         // Agotada no lleva el rótulo, como la tarjeta de /hoy; y redondeado,
         // que un descuento con decimales se imprimía crudo.
         if (o.descuento > 0 && !o.agotada) {
-          texto('descuento', '\u2212' + Math.round(o.descuento) + '%');
+          // Topado en 99, como la app: la base redondea a 100 un precio
+          // ínfimo, y "−100%" se lee como gratis.
+          texto('descuento', '\u2212' + Math.min(Math.round(o.descuento), 99) + '%');
           mostrar('descuento');
         }
         // El mismo texto que la lista de /hoy ("En el horario del local,
