@@ -39,7 +39,8 @@
   // La hora del local, no la del teléfono: igual que la app. Con hourCycle
   // 'h23' y no hour12: false, que en Chrome de hace un par de versiones
   // escribe "24:15" pasada la medianoche (ver oferta.html).
-  function horario(desde, hasta) {
+  function horario(desde, hasta, enHorarioDelLocal) {
+    if (enHorarioDelLocal) return enElHorario(hasta);
     var o = { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
     var d = { timeZone: 'America/Argentina/Buenos_Aires', day: 'numeric', month: 'short' };
     var a = new Date(desde), b = new Date(hasta);
@@ -50,6 +51,29 @@
     return a.toLocaleDateString('es-AR', d) + ' de ' + a.toLocaleTimeString('es-AR', o) +
       ' a ' + (mismoDia ? '' : b.toLocaleDateString('es-AR', d) + ' ') +
       b.toLocaleTimeString('es-AR', o);
+  }
+
+  // Una oferta que se retira en el horario del local (1350) dura varios
+  // días, y el ticket trae el sobre entero: "23 dic de 10:00 a 26 dic 21:00"
+  // se leía como que se podía pasar a cualquier hora, de noche incluida.
+  // Sin horas, como la app ("En el horario del local, hasta el sáb 26") y
+  // la lista de /hoy. Si cierra de madrugada, cuenta el día de antes.
+  function enElHorario(hasta) {
+    var zona = 'America/Argentina/Buenos_Aires';
+    var b = new Date(hasta);
+    var hora = Number(new Intl.DateTimeFormat('en-US',
+      { timeZone: zona, hour: '2-digit', hourCycle: 'h23' }).format(b));
+    if (hora < 6) b = new Date(b.getTime() - 6 * 3600000);
+    var fecha = function (x) {
+      return new Intl.DateTimeFormat('en-CA',
+        { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(x);
+    };
+    var dia = fecha(b) === fecha(new Date()) ? 'hoy'
+      : fecha(b) === fecha(new Date(Date.now() + 864e5)) ? 'mañana'
+      : 'el ' + b.toLocaleDateString('es-AR', { timeZone: zona, weekday: 'short' })
+          .replace('.', '') + ' ' +
+        b.toLocaleDateString('es-AR', { timeZone: zona, day: 'numeric' });
+    return 'En el horario del local, hasta ' + dia;
   }
 
   // Con centavos si los tiene, como la app: quien va a retirar tiene que
@@ -124,7 +148,8 @@
         texto('codigo', t.pickup_code.split('').join(' '));
         texto('comercio', t.comercio);
         texto('direccion', t.direccion || '');
-        texto('horario', horario(t.pickup_start_at, t.pickup_end_at));
+        texto('horario', horario(t.pickup_start_at, t.pickup_end_at,
+          t.retiro_en_horario_del_local));
         // Una fila por parte del retiro de un pedido (4403): con el código
         // le entregan todas, así que quien va tiene que ver todas, y lo
         // pagado es la suma.
