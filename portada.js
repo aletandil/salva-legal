@@ -169,13 +169,15 @@
     });
 
     var WHATSAPP = 'https://wa.me/5492494679737?text=Hola%2C%20quiero%20sumar%20mi%20local%20a%20Oportia.';
+    // marcar() agrega siempre "Escribinos por WhatsApp" al final: un texto
+    // que ya lo decía salía con la frase dos veces seguidas.
     var textos = {
       nombre_invalido: ['nombre', 'Escribí el nombre del local.'],
       rubro_invalido: ['rubro', 'Contanos qué vende tu local: panadería, almacén…'],
       ciudad_invalida: ['ciudad', 'Escribí la ciudad del local.'],
       telefono_invalido: ['telefono', 'Revisá el WhatsApp: con característica, sin el 0 ni el 15. Por ejemplo, 249 467-9737.'],
       mail_invalido: ['mail', 'Revisá el mail, o dejalo vacío: es opcional.'],
-      demasiados_pedidos: [null, 'Llegaron muchos pedidos en un rato. Probá de nuevo en una hora, o escribinos por WhatsApp.'],
+      demasiados_pedidos: [null, 'Llegaron muchos pedidos en un rato. Probá de nuevo en una hora.'],
       sin_conexion: [null, 'No pudimos mandarlo: revisá la conexión y probá de nuevo.']
     };
 
@@ -229,7 +231,7 @@
         listo.hidden = false;
         listo.focus();
       }, function (clave) {
-        var t = textos[clave] || [null, 'Algo salió mal y no se mandó. Probá de nuevo, o escribinos por WhatsApp.'];
+        var t = textos[clave] || [null, 'Algo salió mal y no se mandó. Probá de nuevo en un rato.'];
         marcar(t[0], t[1]);
       }).then(function () {
         boton.disabled = false;
