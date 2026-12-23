@@ -285,7 +285,7 @@
       html.push(
         '<div class="tarjeta vacia"><p><strong>Ahora no tiene ofertas abiertas.</strong></p>' +
         '<p>Publica en Oportia lo que tiene vencimiento, a precio rebajado. Seguilo en la app y ' +
-        'te avisamos apenas publica: lo reservás, lo pagás y lo retirás en el local.</p></div>');
+        'te avisamos apenas publica: lo reservás y lo pagás en la app, y lo retirás en el local.</p></div>');
     }
     html.push('</section>');
     html.push(
