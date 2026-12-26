@@ -106,6 +106,12 @@
   .nota { font-size: 14px; color: var(--tinta-suave); }
   .esqueleto { background: var(--alt); border-radius: 8px; height: 18px; margin: 8px 0; }
   .tarjeta { background: var(--papel); border-color: var(--borde); }
+  /* Cae en un cierre del local: se ve, apagada como una agotada en la
+     vista previa del link, y sin nada que invite a reservarla. */
+  .aviso-cierre { display: inline-block; margin: 0 0 8px; padding: 4px 10px; border-radius: 999px;
+                  background: var(--alt); color: var(--tinta-suave); font-weight: 700; font-size: 13px; }
+  .oferta.apagada .foto { filter: grayscale(.7); opacity: .75; }
+  .oferta.apagada .precio { color: var(--tinta-suave); }
   [hidden] { display: none !important; }
 </style>
 <script>
@@ -288,7 +294,18 @@
           return;
         }
 
-        document.title = o.titulo + ' · ' + o.comercio + ' · Oportia';
+        // Cae en días que el local cargó como cerrado después de publicarla
+        // (9999004 en el repo de la app): la app no la deja reservar. El link
+        // es a esta oferta, así que no se puede esconder como en /hoy: se ve
+        // apagada, sin descuento y diciendo por qué, como la vista previa
+        // del link. Sin el campo (una base de antes), lo de siempre.
+        var enUnCierre = o.en_un_cierre === true;
+        document.title = (enUnCierre ? 'Local cerrado esos días: ' : '') +
+          o.titulo + ' · ' + o.comercio + ' · Oportia';
+        if (enUnCierre) {
+          mostrar('cierre');
+          document.getElementById('oferta').className += ' apagada';
+        }
         texto('titulo', o.titulo);
         texto('local', o.comercio + (o.direccion ? ' · ' + o.direccion : ''));
         // Por kilo, el precio del kilo con "/kg", y con variantes, "desde":
@@ -311,7 +328,7 @@
         }
         // Agotada no lleva el rótulo, como la tarjeta de /hoy; y redondeado,
         // que un descuento con decimales se imprimía crudo.
-        if (o.descuento > 0 && !o.agotada) {
+        if (o.descuento > 0 && !o.agotada && !enUnCierre) {
           // Topado en 99, como la app: la base redondea a 100 un precio
           // ínfimo, y "−100%" se lee como gratis.
           texto('descuento', '\u2212' + Math.min(Math.round(o.descuento), 99) + '%');
@@ -337,7 +354,10 @@
           }
           return n === 1 ? 'Queda 1' : 'Quedan ' + n;
         };
-        texto('quedan', o.agotada
+        texto('quedan', enUnCierre
+          ? o.comercio + ' no abre el día del retiro, así que esta oferta no se puede reservar. ' +
+            'Seguilo en la app y enterate de la próxima.'
+          : o.agotada
           ? 'Por ahora no quedan. Con la app te avisamos si vuelve.'
           : S ? S.quedanDe(o) : quedanSinS());
         if (o.descripcion) { texto('descripcion', o.descripcion); mostrar('descripcion'); }
@@ -411,6 +431,7 @@
       <span class="ilustrativa" id="ilustrativa" hidden>Foto ilustrativa</span>
     </div>
     <div class="cuerpo">
+      <p class="aviso-cierre" id="cierre" hidden>Local cerrado esos días</p>
       <h1 id="titulo"></h1>
       <p class="local" id="local"></p>
       <div class="precios">
